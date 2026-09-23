@@ -40,22 +40,39 @@ Urutan pemuatan skrip penting: Tailwind → Supabase JS → `config.js` → `db.
 
 ## Logo
 
-Logo asli ada di `assets/rumahjok.svg`. Berkas itu berisi gambar PNG yang
-tertanam, berukuran 1000×1000, dan **sudah membawa wadah sendiri** berupa
-bingkai putih membulat. Karena itu logo tidak perlu diberi latar tambahan:
-cukup dibatasi ukurannya dengan kelas `object-contain`.
+Ada dua berkas logo, dan pemakaiannya ditentukan oleh warna latarnya:
 
-Di dalam gambar sudah termuat tulisan nama usaha, sehingga pada navigasi
-landing page **tidak** perlu ditambahkan teks nama lagi.
+| Berkas                            | Isi                                                 |
+| --------------------------------- | --------------------------------------------------- |
+| `assets/rumahjok.svg`             | Logo **berkotak** — ada kotak putih membulat bawaan |
+| `assets/rumahjok-tanpa-kotak.svg` | Logo **tanpa kotak** — hanya gambarnya, 833×571     |
 
-Pemakaian saat ini:
+Berkas tanpa kotak dibuat dari berkas yang sama dengan membuang lapisan
+`Rounded-Rectangle` (kotak putih) beserta gradien garis tepinya, lalu `viewBox`
+dirapatkan ke batas gambar. Berkas aslinya tidak diubah.
 
-| Tempat                       | Ukuran tampil |
-| ---------------------------- | ------------- |
-| Navigasi landing page        | 42px          |
-| Sidebar panel admin          | 40px          |
-| Kepala invoice & layar masuk | 44px          |
-| Favicon seluruh halaman      | —             |
+**Mengapa dipisah:** pada latar gelap, logo tanpa kotak nyaris hilang —
+rata-rata rasio kontrasnya hanya **1,79** dan **76%** bagiannya praktis tidak
+terlihat. Kotak putih itulah yang membuat logo terbaca di latar gelap. Jadi:
+
+| Tempat                                 | Latar  | Berkas dipakai |
+| -------------------------------------- | ------ | -------------- |
+| Navigasi landing page                  | terang | tanpa kotak    |
+| Sidebar panel admin                    | terang | tanpa kotak    |
+| Kepala invoice (panel & publik)        | terang | tanpa kotak    |
+| Header login (ponsel)                  | terang | tanpa kotak    |
+| Panel kiri gerbang login (layar besar) | gelap  | **berkotak**   |
+| Favicon seluruh halaman                | bebas  | **berkotak**   |
+
+Kalau nanti salah satu tempat dipindah ke latar gelap, ganti berkasnya kembali
+menjadi `rumahjok.svg`.
+
+Tinggi tampil disetel dengan kelas `h-*` dan lebar dibiarkan `w-auto`, supaya
+rasio asli logo (1,46) selalu terjaga dan tidak gepeng.
+
+Di dalam gambar sudah termuat tulisan nama usaha. Pada ukuran 40–44px tulisan
+itu hanya setinggi sekitar **2 piksel**, jadi tidak terbaca — pemakaian di
+sidebar, invoice, dan header login tetap perlu disertai teks nama terpisah.
 
 ## Penyiapan (sekali saja)
 
