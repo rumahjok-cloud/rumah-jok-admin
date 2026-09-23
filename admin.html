@@ -988,47 +988,36 @@
     </div>
 
     <!-- LOGIN GATE -->
-    <div id="authGate" class="fixed inset-0 z-[200] overflow-y-auto bg-slate-950">
+    <div id="authGate" class="rj-masuk-bg fixed inset-0 z-[200] overflow-y-auto">
       <div class="grid min-h-full lg:grid-cols-[1.05fr_.95fr]">
         <!-- Panel kiri: identitas usaha (hanya layar besar) -->
-        <div class="relative hidden flex-col justify-between overflow-hidden p-10 lg:flex xl:p-14">
+        <div class="rj-masuk-kiri relative hidden flex-col justify-between overflow-hidden p-10 lg:flex xl:p-14">
           <div
-            class="pointer-events-none absolute inset-0"
-            style="background: radial-gradient(120% 80% at 12% 0%, #1e293b 0%, #0f172a 42%, #020617 100%)"
-          ></div>
-          <div
-            class="pointer-events-none absolute -left-24 top-1/4 h-72 w-72 rounded-full bg-indigo-600/20 blur-3xl"
+            class="pointer-events-none absolute -left-24 top-1/4 h-72 w-72 rounded-full blur-3xl"
+            style="background: rgba(79, 70, 229, 0.09)"
           ></div>
           <div
             class="pointer-events-none absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl"
           ></div>
           <div class="relative rj-brand">
-            <!--
-              Di panel gelap ini dipakai logo BERKOTAK (kotak putih bawaan), karena
-              logo tanpa kotak kehilangan 76% bagiannya di latar gelap.
-
-              Ukurannya sengaja 64px, bukan 44px: pada berkas berkotak, gambarnya
-              hanya menempati 57,1% tinggi kotak. Jadi kotak 64px menampilkan gambar
-              setinggi ~36px — sama dengan logo di sidebar. Kalau kotaknya 44px,
-              gambar hanya tampil 25px dan terlihat lebih kecil dari tempat lain.
-            -->
-            <img src="assets/rumahjok.svg" alt="" class="h-16 w-16 shrink-0 object-contain" />
+            <img src="assets/rumahjok-tanpa-kotak.svg" alt="" class="h-9 w-auto shrink-0 object-contain" />
             <div>
-              <div class="rj-wordmark text-white">Rumah<span class="rj-accent">Jok</span></div>
-              <div class="text-xs text-slate-400">Pontianak · Kalimantan Barat</div>
+              <div class="rj-wordmark text-slate-900">Rumah<span class="rj-accent">Jok</span></div>
+              <div class="text-xs text-slate-500">Pontianak · Kalimantan Barat</div>
             </div>
           </div>
           <div class="relative">
-            <p class="text-[11px] font-bold uppercase tracking-[.22em] text-indigo-400">Panel Admin</p>
-            <h2 class="mt-3 text-4xl font-semibold leading-[1.15] tracking-tight text-white xl:text-5xl">
+            <p class="text-[11px] font-bold uppercase tracking-[.22em] text-indigo-600">Panel Admin</p>
+            <h2 class="mt-3 text-4xl font-semibold leading-[1.15] tracking-tight text-slate-900 xl:text-5xl">
               Kelola sofa,<br />tagihan, dan<br />pelanggan.
             </h2>
-            <p class="mt-5 max-w-sm text-sm leading-6 text-slate-400">
+            <p class="mt-5 max-w-sm text-sm leading-6 text-slate-600">
               Satu tempat untuk mencatat pekerjaan restorasi, menerbitkan invoice, dan menindaklanjuti pembayaran.
             </p>
             <div class="mt-9 space-y-3">
-              <div class="flex items-center gap-3 text-sm text-slate-300">
-                <span class="grid h-8 w-8 place-items-center rounded-xl bg-white/5 text-indigo-300 ring-1 ring-white/10"
+              <div class="flex items-center gap-3 text-sm text-slate-700">
+                <span
+                  class="grid h-8 w-8 place-items-center rounded-xl bg-white text-indigo-600 shadow-sm ring-1 ring-indigo-100"
                   ><svg
                     viewBox="0 0 20 20"
                     fill="none"
@@ -1042,9 +1031,9 @@
                     <path d="M4 9h12" /></svg></span
                 >Invoice &amp; pembayaran tercatat rapi
               </div>
-              <div class="flex items-center gap-3 text-sm text-slate-300">
+              <div class="flex items-center gap-3 text-sm text-slate-700">
                 <span
-                  class="grid h-8 w-8 place-items-center rounded-xl bg-white/5 text-emerald-300 ring-1 ring-white/10"
+                  class="grid h-8 w-8 place-items-center rounded-xl bg-white text-emerald-600 shadow-sm ring-1 ring-emerald-100"
                   ><svg
                     viewBox="0 0 20 20"
                     fill="none"
@@ -1058,8 +1047,9 @@
                     <circle cx="10" cy="9" r="1.6" /></svg></span
                 >Tahu siapa yang perlu ditagih
               </div>
-              <div class="flex items-center gap-3 text-sm text-slate-300">
-                <span class="grid h-8 w-8 place-items-center rounded-xl bg-white/5 text-amber-300 ring-1 ring-white/10"
+              <div class="flex items-center gap-3 text-sm text-slate-700">
+                <span
+                  class="grid h-8 w-8 place-items-center rounded-xl bg-white text-amber-600 shadow-sm ring-1 ring-amber-100"
                   ><svg
                     viewBox="0 0 20 20"
                     fill="none"
@@ -1079,7 +1069,7 @@
         </div>
 
         <!-- Panel kanan: formulir masuk -->
-        <div class="flex items-center justify-center bg-white px-5 py-10 sm:px-10 lg:bg-slate-50 lg:px-14">
+        <div class="flex items-center justify-center px-5 py-10 sm:px-10 lg:px-14">
           <div class="w-full max-w-[26rem]">
             <div class="mb-8 flex items-center gap-3 lg:hidden">
               <img src="assets/rumahjok-tanpa-kotak.svg" alt="" class="h-10 w-auto shrink-0 object-contain" />
@@ -1089,7 +1079,7 @@
               </div>
             </div>
 
-            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:p-8">
+            <div class="rj-masuk-kartu rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
               <span
                 id="connBadge"
                 class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-600"
