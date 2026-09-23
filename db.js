@@ -117,6 +117,11 @@
 
   /* ---------- Cuplik data: aplikasi -> database ---------- */
 
+  /* Fungsi ini sengaja TIDAK mengirim kolom paid.
+     Kolom paid dan status dihitung ulang oleh pemicu di database
+     (lihat bagian 3b pada supabase/schema.sql), berdasarkan jumlah baris di
+     tabel payments. Kalau aplikasi ikut mengirim paid, nilai lama dari
+     perangkat lain bisa menimpa hasil hitungan tersebut. */
   function invoiceRow(inv) {
     return {
       id: inv.id,
@@ -128,7 +133,6 @@
       description: inv.description || '',
       discount: Number(inv.discount) || 0,
       total: Number(inv.total) || 0,
-      paid: Number(inv.paid) || 0,
       status: inv.status || 'DRAFT',
       notes: inv.notes || '',
     };

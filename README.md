@@ -6,16 +6,16 @@ sebagai database dan autentikasi.
 
 ## Struktur berkas
 
-| Berkas | Isi |
-| --- | --- |
-| `index.html` | Panel admin (markup). Tailwind dari CDN. |
-| `invoice.html` | Halaman invoice publik untuk pelanggan. |
-| `styles.css` | Gaya kustom: menu, tabel ponsel, modal, gaya cetak. |
-| `config.js` | URL dan anon key Supabase. **Perlu Anda isi.** |
-| `db.js` | Lapisan data: semua komunikasi dengan Supabase. |
-| `app.js` | Logika panel admin. |
+| Berkas                | Isi                                                     |
+| --------------------- | ------------------------------------------------------- |
+| `index.html`          | Panel admin (markup). Tailwind dari CDN.                |
+| `invoice.html`        | Halaman invoice publik untuk pelanggan.                 |
+| `styles.css`          | Gaya kustom: menu, tabel ponsel, modal, gaya cetak.     |
+| `config.js`           | URL dan anon key Supabase. **Perlu Anda isi.**          |
+| `db.js`               | Lapisan data: semua komunikasi dengan Supabase.         |
+| `app.js`              | Logika panel admin.                                     |
 | `supabase/schema.sql` | Skema tabel, Row Level Security, fungsi invoice publik. |
-| `.prettierrc.json` | Aturan format kode. |
+| `.prettierrc.json`    | Aturan format kode.                                     |
 
 Urutan pemuatan skrip penting: Tailwind → Supabase JS → `config.js` → `db.js` → `app.js`.
 
@@ -57,10 +57,10 @@ kosong — isi pelanggan dan invoice dari aplikasi.
 
 ## Keamanan data
 
-| Jalur | Siapa yang boleh | Cara kerja |
-| --- | --- | --- |
-| Tabel `customers`, `invoices`, dll | Hanya pemilik yang sudah masuk | Kebijakan `auth.uid() = owner_id` |
-| Satu invoice untuk pelanggan | Siapa pun yang memegang token | Fungsi `get_public_invoice(token)` |
+| Jalur                              | Siapa yang boleh               | Cara kerja                         |
+| ---------------------------------- | ------------------------------ | ---------------------------------- |
+| Tabel `customers`, `invoices`, dll | Hanya pemilik yang sudah masuk | Kebijakan `auth.uid() = owner_id`  |
+| Satu invoice untuk pelanggan       | Siapa pun yang memegang token  | Fungsi `get_public_invoice(token)` |
 
 Peran `anon` **tidak** diberi akses ke tabel mana pun. Kalau tabel dibuka untuk
 `anon`, siapa pun yang membaca berkas JS publik dapat membaca seluruh data
@@ -84,14 +84,26 @@ merusak karakter non-ASCII. Selalu pakai `--write`.
 
 - Kata sandi dikelola Supabase Auth dan tidak pernah disimpan di aplikasi.
   Bila lupa, gunakan tautan "Lupa kata sandi?" pada layar masuk.
-- Status invoice disimpan sebagai pilihan manual. `DRAFT` dan `CANCELLED`
-  dipertahankan; `ISSUED`, `PARTIAL`, dan `PAID` diturunkan dari total pembayaran.
+- **Kolom `paid` dan `status` invoice dihitung oleh database**, bukan oleh
+  aplikasi. Pemicu `payments_recalc` pada tabel `payments` menghitung ulang
+  keduanya setiap kali pembayaran ditambah, diubah, atau dihapus. Karena itu
+  `db.js` sengaja **tidak** mengirim kolom `paid` saat menyimpan invoice —
+  kalau dikirim, nilai lama dari perangkat lain bisa menimpa hasil hitungan.
+  `DRAFT` dan `CANCELLED` dipertahankan sebagai pilihan manual; `ISSUED`,
+  `PARTIAL`, dan `PAID` diturunkan dari jumlah pembayaran.
 - Halaman publik memakai token pada bagian hash URL (`#token`) supaya tetap
   bekerja pada hosting statis tanpa aturan penulisan ulang rute.
 - Cetak/PDF hanya menampilkan halaman detail invoice (lihat `@media print`).
 - Tabel berubah menjadi kartu di ponsel melalui kelas `.rt` dengan atribut `data-l`.
 - Menu dropdown diletakkan di level `<body>` dan diposisikan manual; di layar
   ≤640px berubah menjadi panel bawah.
+
+## Menguji perhitungan pembayaran
+
+`supabase/uji-hitung-ulang.sql` menguji empat skenario (bayar sebagian,
+pelunasan, pembayaran dihapus, dan status `DRAFT` yang harus dipertahankan)
+tanpa perlu login. Seluruh data percobaannya dibatalkan di akhir, jadi database
+tetap bersih. Tempel berkas itu ke SQL Editor lalu baca tab **Notices**.
 
 ## Diketahui belum beres
 
