@@ -285,19 +285,11 @@ body.menu-open {
   color: #3730a3;
 }
 /* Warna latar layar masuk.
-   Dipilih agar masih satu keluarga dengan tema aplikasi (slate terang dengan
-   aksen indigo) tetapi tetap terasa berbeda dari meja kerja di belakangnya.
-   Meja kerja memakai #f6f7f9 yang hampir netral; layar masuk memakai indigo
-   samar yang lebih dalam, jadi terasa seperti pintu masuk, bukan halaman kerja. */
-:root {
-  --rj-masuk-atas: #e6e9f8;
-  --rj-masuk-tengah: #eef1fb;
-  --rj-masuk-bawah: #f8f9fd;
-}
+   Warna rata, tanpa gradien, agar bersih dan tidak "beriak". Dipilih dari
+   keluarga indigo tema aplikasi dan dibuat sedikit lebih dalam dari meja kerja
+   (#f6f7f9), supaya layar masuk tetap terasa berbeda dari halaman kerja. */
 .rj-masuk-bg {
-  background:
-    radial-gradient(115% 75% at 15% 0%, rgba(79, 70, 229, 0.09) 0%, rgba(79, 70, 229, 0) 55%),
-    linear-gradient(168deg, var(--rj-masuk-atas) 0%, var(--rj-masuk-tengah) 46%, var(--rj-masuk-bawah) 100%);
+  background: #eef1fb;
 }
 /* Garis pemisah halus antara panel identitas dan panel formulir */
 @media (min-width: 1024px) {
