@@ -1,26 +1,61 @@
-# Rumah Jok Pontianak — Panel Admin
+# Rumah Jok Pontianak
 
-Aplikasi web untuk mengelola pelanggan, invoice, pembayaran, dan penagihan usaha
-restorasi sofa/kursi/upholstery. Berjalan tanpa proses build, dengan Supabase
-sebagai database dan autentikasi.
+Situs usaha serta panel admin untuk mengelola pelanggan, invoice, pembayaran,
+dan penagihan usaha restorasi jok/sofa/upholstery. Berjalan tanpa proses build,
+dengan Supabase sebagai database dan autentikasi.
+
+## Susunan halaman
+
+| Alamat          | Berkas         | Untuk siapa                       |
+| --------------- | -------------- | --------------------------------- |
+| `/`             | `index.html`   | Landing page — calon pelanggan    |
+| `/admin.html`   | `admin.html`   | Panel admin — pemilik usaha       |
+| `/invoice.html` | `invoice.html` | Invoice — pelanggan, lewat tautan |
+
+Landing page berada di `index.html` karena hosting statis selalu menyajikan
+berkas itu pada alamat akar `/`. Itu juga yang sesuai dengan `rel="canonical"`
+di dalamnya. Panel admin karena itu memakai nama `admin.html`.
+
+Masuk ke panel admin bisa lewat tautan **\"Panel pengelola\"** di footer landing
+page. Tautan itu sengaja tampil tenang (huruf kecil, warna pudar) supaya tidak
+menarik perhatian calon pelanggan, dan diberi `rel="nofollow"`.
 
 ## Struktur berkas
 
-| Berkas                | Isi                                                     |
-| --------------------- | ------------------------------------------------------- |
-| `index.html`          | Panel admin (markup). Tailwind dari CDN.                |
-| `invoice.html`        | Halaman invoice publik untuk pelanggan.                 |
-| `styles.css`          | Gaya kustom: menu, tabel ponsel, modal, gaya cetak.     |
-| `config.js`           | URL dan anon key Supabase. **Perlu Anda isi.**          |
-| `db.js`               | Lapisan data: semua komunikasi dengan Supabase.         |
-| `app.js`              | Logika panel admin.                                     |
-| `supabase/schema.sql` | Skema utama: 6 bagian, jalankan sekali dari atas ke bawah. |
-| `supabase/periksa-pasang.sql` | Memastikan keenam bagian benar-benar terpasang. |
-| `supabase/periksa-keamanan.sql` | Menguji apakah peran anon benar-benar ditolak. |
-| `supabase/uji-hitung-ulang.sql` | Menguji 4 skenario perhitungan pembayaran. |
-| `.prettierrc.json`    | Aturan format kode.                                     |
+| Berkas                | Isi                                                       |
+| --------------------- | --------------------------------------------------------- |
+| `index.html`          | Landing page. Tailwind tidak dipakai; gayanya menyatu.    |
+| `admin.html`          | Panel admin (markup). Tailwind dari CDN.                  |
+| `invoice.html`        | Halaman invoice publik untuk pelanggan.                   |
+| `assets/rumahjok.svg` | Logo Rumah Jok. Dipakai juga sebagai favicon.             |
+| `styles.css`          | Gaya kustom panel: menu, tabel ponsel, modal, gaya cetak. |
+| `config.js`           | URL dan anon key Supabase. **Perlu Anda isi.**            |
+| `db.js`               | Lapisan data: semua komunikasi dengan Supabase.           |
+| `app.js`              | Logika panel admin.                                       |
+| `pratinjau-logo.html` | Halaman bantu untuk melihat logo. Boleh dihapus.          |
+| `supabase/*.sql`      | Skema, pemeriksa, dan penguji database.                   |
+| `.prettierrc.json`    | Aturan format kode.                                       |
 
 Urutan pemuatan skrip penting: Tailwind → Supabase JS → `config.js` → `db.js` → `app.js`.
+
+## Logo
+
+Logo asli ada di `assets/rumahjok.svg`. Berkas itu berisi gambar PNG yang
+tertanam, berukuran 1000×1000, dan **sudah membawa wadah sendiri** berupa
+bingkai putih membulat. Karena itu logo tidak perlu diberi latar tambahan:
+cukup dibatasi ukurannya dengan kelas `object-contain`.
+
+Di dalam gambar sudah termuat tulisan nama usaha, sehingga pada navigasi
+landing page **tidak** perlu ditambahkan teks nama lagi.
+
+Pemakaian saat ini:
+
+| Tempat                       | Ukuran tampil |
+| ---------------------------- | ------------- |
+| Navigasi landing page        | 42px          |
+| Sidebar panel admin          | 40px          |
+| Kepala invoice & layar masuk | 44px          |
+| Favicon seluruh halaman      | —             |
 
 ## Penyiapan (sekali saja)
 
@@ -36,14 +71,14 @@ Di dashboard Supabase, buka **SQL Editor → New query**, tempel seluruh isi
 
 Berkas itu berisi 6 bagian yang harus dijalankan bersamaan, dari atas ke bawah:
 
-| Bagian | Isi |
-| --- | --- |
+| Bagian   | Isi                                                                                  |
+| -------- | ------------------------------------------------------------------------------------ |
 | 1 dari 6 | Membuat 5 tabel: `customers`, `invoices`, `invoice_items`, `payments`, `collections` |
-| 2 dari 6 | Pemicu stempel waktu `updated_at` |
-| 3 dari 6 | Row Level Security + pencabutan akses anon |
-| 4 dari 6 | Pemicu yang menghitung `paid` dan `status` dari tabel `payments` |
-| 5 dari 6 | Fungsi `get_public_invoice` untuk tautan pelanggan |
-| 6 dari 6 | Menyelaraskan data `paid` dan `status` yang sudah ada |
+| 2 dari 6 | Pemicu stempel waktu `updated_at`                                                    |
+| 3 dari 6 | Row Level Security + pencabutan akses anon                                           |
+| 4 dari 6 | Pemicu yang menghitung `paid` dan `status` dari tabel `payments`                     |
+| 5 dari 6 | Fungsi `get_public_invoice` untuk tautan pelanggan                                   |
+| 6 dari 6 | Menyelaraskan data `paid` dan `status` yang sudah ada                                |
 
 Hasil normal: **"Success. No rows returned"**. Supabase menjalankan seluruh
 berkas sebagai satu transaksi, jadi kalau ada satu bagian yang gagal, tidak ada
@@ -93,7 +128,7 @@ tautan publik `invoice.html#<token>`.
 ## Format kode
 
 ```powershell
-npx --yes prettier@3.6.2 --write index.html invoice.html styles.css app.js db.js config.js
+npx --yes prettier@3.6.2 --write index.html admin.html invoice.html styles.css app.js db.js config.js README.md
 ```
 
 Perhatian: jangan pernah menyalurkan hasil Prettier lewat pipe PowerShell
