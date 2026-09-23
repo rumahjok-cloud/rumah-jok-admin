@@ -1,0 +1,15 @@
+# Dependensi (bila nanti memakai npm / proses build)
+node_modules/
+
+# Berkas sistem operasi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Catatan log
+*.log
+
+# Berkas sementara saat pengembangan
+_tmp*
+_bak/
+_cmp_old/

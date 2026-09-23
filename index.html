@@ -1,0 +1,1422 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Rumah Jok Pontianak — Admin V2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+            boxShadow: { card: '0 1px 2px rgba(15,23,42,.04),0 14px 40px rgba(15,23,42,.055)' },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="min-h-screen antialiased">
+    <div id="sidebarOverlay" class="sidebar-overlay fixed inset-0 z-40 bg-slate-950/30 lg:hidden"></div>
+    <aside
+      id="sidebar"
+      class="fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col border-r border-slate-200/80 bg-white"
+    >
+      <div class="flex h-[76px] items-center gap-3 border-b border-slate-100 px-5">
+        <div class="grid h-10 w-10 place-items-center rounded-2xl bg-slate-950 text-sm font-bold text-white">RJ</div>
+        <div>
+          <div class="font-semibold tracking-tight">Rumah Jok</div>
+          <div class="text-xs text-slate-400">Pontianak · Admin</div>
+        </div>
+        <button id="closeSidebar" class="ml-auto rounded-xl p-2 text-slate-400 hover:bg-slate-100 lg:hidden">✕</button>
+      </div>
+      <nav class="flex-1 space-y-1 p-4">
+        <div class="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-400">Workspace</div>
+        <button
+          data-page="dashboard"
+          class="nav-btn nav-active flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium"
+        >
+          <span>⌂</span>Dashboard
+        </button>
+        <button
+          data-page="customers"
+          class="nav-btn flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+        >
+          <span>♙</span>Pelanggan
+        </button>
+        <button
+          data-page="invoices"
+          class="nav-btn flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+        >
+          <span>▤</span>Invoice
+        </button>
+        <button
+          data-page="collections"
+          class="nav-btn flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+        >
+          <span>✉</span>Penagihan
+        </button>
+        <div class="mb-3 mt-8 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-400">System</div>
+        <button
+          data-page="settings"
+          class="nav-btn flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+        >
+          <span>⚙</span>Pengaturan
+        </button>
+      </nav>
+      <div class="border-t border-slate-100 p-3">
+        <div class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
+          <div
+            id="sideAvatar"
+            class="grid h-9 w-9 place-items-center rounded-xl bg-indigo-100 text-sm font-bold text-indigo-700"
+          >
+            A
+          </div>
+          <div class="min-w-0 flex-1">
+            <div id="sideUserName" class="truncate text-sm font-semibold">Administrator</div>
+            <div class="truncate text-xs text-slate-400">admin@rumahjokpontianak.id</div>
+          </div>
+        </div>
+        <button
+          id="logoutBtn"
+          class="mt-2 w-full rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+        >
+          Keluar
+        </button>
+      </div>
+    </aside>
+
+    <main class="min-h-screen lg:pl-[270px]">
+      <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
+        <div class="flex h-[76px] items-center gap-4 px-4 sm:px-6 lg:px-8">
+          <button id="openSidebar" class="rounded-xl border border-slate-200 p-2 lg:hidden">☰</button>
+          <div class="min-w-0 flex-1">
+            <div
+              id="pageEyebrow"
+              class="hidden text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400 sm:block"
+            >
+              Overview
+            </div>
+            <h1 id="pageTitle" class="truncate text-base font-semibold tracking-tight sm:text-lg">Dashboard</h1>
+          </div>
+          <button
+            id="quickInvoice"
+            class="hidden rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white sm:block"
+          >
+            + Invoice Baru
+          </button>
+          <button
+            id="searchBtnTop"
+            class="hidden h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 sm:grid"
+            title="Cari"
+          >
+            ⌕
+          </button>
+        </div>
+      </header>
+
+      <div class="mx-auto max-w-[1500px] p-4 pb-24 sm:p-6 lg:p-8 lg:pb-8">
+        <section id="page-dashboard" class="page active">
+          <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p id="dashGreeting" class="text-sm text-slate-500">Selamat datang kembali.</p>
+              <h2 class="mt-1 text-2xl font-semibold tracking-tight">Ringkasan bisnis</h2>
+              <p id="dashDate" class="mt-1 text-xs text-slate-400"></p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+              <button
+                id="dashNewInvoice"
+                class="flex items-center justify-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+              >
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  class="h-4 w-4"
+                >
+                  <path d="M10 5v10M5 10h10" /></svg
+                >Invoice
+              </button>
+              <button
+                id="dashNewCustomer"
+                class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  class="h-4 w-4"
+                >
+                  <path d="M10 5v10M5 10h10" /></svg
+                >Pelanggan
+              </button>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+              <div class="flex items-start justify-between">
+                <div class="text-sm text-slate-500">Total Pelanggan</div>
+                <span class="grid h-9 w-9 place-items-center rounded-xl bg-sky-50 text-sky-600"
+                  ><svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    class="h-4 w-4"
+                  >
+                    <circle cx="10" cy="7.5" r="2.6" />
+                    <path d="M4.8 16c.7-2.6 2.8-4 5.2-4s4.5 1.4 5.2 4" /></svg
+                ></span>
+              </div>
+              <div id="statCustomers" class="mt-3 text-3xl font-semibold tracking-tight">0</div>
+              <div class="mt-1.5 text-xs text-slate-400">terdaftar di database</div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+              <div class="flex items-start justify-between">
+                <div class="text-sm text-slate-500">Invoice Bulan Ini</div>
+                <span class="grid h-9 w-9 place-items-center rounded-xl bg-indigo-50 text-indigo-600"
+                  ><svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    class="h-4 w-4"
+                  >
+                    <path d="M5.5 3.5h9v13h-9z" />
+                    <path d="M8 7h4M8 10h4M8 13h2" /></svg
+                ></span>
+              </div>
+              <div id="statInvoices" class="mt-3 text-3xl font-semibold tracking-tight">0</div>
+              <div id="statInvoicesHint" class="mt-1.5 text-xs text-slate-400">diterbitkan bulan ini</div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+              <div class="flex items-start justify-between">
+                <div class="text-sm text-slate-500">Pendapatan</div>
+                <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-600"
+                  ><svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    class="h-4 w-4"
+                  >
+                    <path d="M4 13.5l3.5-4 3 2.5L16 6" />
+                    <path d="M12.5 6H16v3.5" /></svg
+                ></span>
+              </div>
+              <div id="statRevenue" class="mt-3 text-2xl font-semibold tracking-tight">Rp 0</div>
+              <div id="statRevenueHint" class="mt-1.5 text-xs text-slate-400">total pembayaran diterima</div>
+            </div>
+            <button
+              id="statOutstandingCard"
+              class="rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-card transition hover:border-amber-300 hover:shadow-lg"
+            >
+              <div class="flex items-start justify-between">
+                <div class="text-sm text-slate-500">Belum Lunas</div>
+                <span class="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-600"
+                  ><svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    class="h-4 w-4"
+                  >
+                    <circle cx="10" cy="10" r="6.5" />
+                    <path d="M10 6.5v4l2.5 1.5" /></svg
+                ></span>
+              </div>
+              <div id="statOutstanding" class="mt-3 text-2xl font-semibold tracking-tight">Rp 0</div>
+              <div id="statOutstandingHint" class="mt-1.5 flex items-center gap-1 text-xs text-slate-400">
+                belum lunas
+              </div>
+            </button>
+          </div>
+
+          <div class="mt-6 grid gap-4 xl:grid-cols-[1.4fr_1fr]">
+            <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+              <div class="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <h3 class="font-semibold">Pendapatan 12 bulan terakhir</h3>
+                  <p class="mt-0.5 text-xs text-slate-400">Berdasarkan tanggal pembayaran diterima</p>
+                </div>
+                <div class="text-right">
+                  <div id="chartTotal" class="text-lg font-semibold tracking-tight">Rp 0</div>
+                  <div class="text-[11px] text-slate-400">total 12 bulan</div>
+                </div>
+              </div>
+              <div id="chartBars" class="mt-5 space-y-2"></div>
+              <div
+                id="chartSummary"
+                class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-[11px] text-slate-400"
+              ></div>
+            </div>
+            <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-semibold">Perlu ditindaklanjuti</h3>
+                  <p class="mt-0.5 text-xs text-slate-400">Tagihan paling lama</p>
+                </div>
+                <button data-page="collections" class="text-xs font-semibold text-indigo-600 hover:underline">
+                  Lihat semua
+                </button>
+              </div>
+              <div id="dashCollectList" class="mt-4 space-y-2.5"></div>
+            </div>
+          </div>
+
+          <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+              <div>
+                <h3 class="font-semibold">Invoice terbaru</h3>
+                <p class="text-xs text-slate-400">Klik invoice untuk melihat detail</p>
+              </div>
+              <button data-page="invoices" class="text-sm font-medium text-indigo-600">Lihat semua</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="rt rt-card w-full min-w-[700px] text-left text-sm">
+                <thead class="bg-slate-50/70 text-xs text-slate-400">
+                  <tr>
+                    <th class="px-5 py-3">Invoice</th>
+                    <th class="px-5 py-3">Pelanggan</th>
+                    <th class="px-5 py-3">Total</th>
+                    <th class="px-5 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentRows" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-customers" class="page">
+          <div class="mb-6 flex items-end justify-between gap-4">
+            <div>
+              <p class="text-sm text-slate-500">Database pelanggan</p>
+              <h2 class="mt-1 text-2xl font-semibold">Pelanggan</h2>
+            </div>
+            <button id="addCustomer" class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white">
+              + Pelanggan
+            </button>
+          </div>
+          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+            <div class="border-b border-slate-100 p-4">
+              <input
+                id="customerSearch"
+                placeholder="Cari nama / nomor telepon..."
+                class="w-full max-w-sm rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none"
+              />
+            </div>
+            <div class="overflow-x-auto">
+              <table class="rt w-full min-w-[700px] text-left text-sm">
+                <thead class="bg-slate-50/70 text-xs text-slate-400">
+                  <tr>
+                    <th class="px-5 py-3">Nama</th>
+                    <th class="px-5 py-3">Telepon</th>
+                    <th class="px-5 py-3">Alamat</th>
+                    <th class="px-5 py-3">Invoice</th>
+                    <th class="px-5 py-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="customerRows" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-invoices" class="page">
+          <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p class="text-sm text-slate-500">Keuangan & pekerjaan</p>
+              <h2 class="mt-1 text-2xl font-semibold">Invoice</h2>
+            </div>
+            <button id="addInvoice" class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white">
+              + Invoice Baru
+            </button>
+          </div>
+          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+            <div class="flex flex-col gap-3 border-b border-slate-100 p-4 lg:flex-row">
+              <input
+                id="invoiceSearch"
+                placeholder="Cari nomor / pelanggan..."
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none lg:max-w-sm"
+              /><select id="statusFilter" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm">
+                <option value="">Semua status</option>
+                <option value="DRAFT">Draf</option>
+                <option value="ISSUED">Diterbitkan</option>
+                <option value="PARTIAL">Dibayar sebagian</option>
+                <option value="PAID">Lunas</option>
+                <option value="CANCELLED">Dibatalkan</option>
+              </select>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="rt w-full min-w-[900px] text-left text-sm">
+                <thead class="bg-slate-50/70 text-xs text-slate-400">
+                  <tr>
+                    <th class="px-5 py-3">Invoice</th>
+                    <th class="px-5 py-3">Pelanggan</th>
+                    <th class="px-5 py-3">Objek</th>
+                    <th class="px-5 py-3">Total</th>
+                    <th class="px-5 py-3">Status</th>
+                    <th class="px-5 py-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="invoiceRows" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-collections" class="page">
+          <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p class="text-sm text-slate-500">Tindak lanjut tagihan</p>
+              <h2 class="mt-1 text-2xl font-semibold">Penagihan</h2>
+            </div>
+            <button
+              id="collectExport"
+              class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-slate-50"
+            >
+              Salin daftar tagihan
+            </button>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-card sm:p-5">
+              <div class="text-sm text-slate-500">Total belum lunas</div>
+              <div id="colTotal" class="mt-3 text-2xl font-semibold">Rp 0</div>
+              <div id="colCount" class="mt-1 text-xs text-slate-400">0 invoice</div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-card sm:p-5">
+              <div class="text-sm text-slate-500">Tunggakan tertua</div>
+              <div id="colOldest" class="mt-3 text-2xl font-semibold">0 hari</div>
+              <div id="colOldestLabel" class="mt-1 text-xs text-slate-400">-</div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-card sm:p-5">
+              <div class="text-sm text-slate-500">Belum pernah ditagih</div>
+              <div id="colNever" class="mt-3 text-2xl font-semibold">0</div>
+              <div class="mt-1 text-xs text-slate-400">invoice menunggu tindak lanjut</div>
+            </div>
+          </div>
+          <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+            <div class="flex flex-col gap-3 border-b border-slate-100 p-4 lg:flex-row">
+              <input
+                id="collectSearch"
+                placeholder="Cari nomor / pelanggan..."
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none lg:max-w-sm"
+              /><select id="collectFilter" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm">
+                <option value="">Semua yang belum lunas</option>
+                <option value="never">Belum pernah ditagih</option>
+                <option value="tagged">Sudah pernah ditagih</option>
+                <option value="promise">Ada janji bayar</option>
+                <option value="overdue">Berumur 7 hari atau lebih</option>
+                <option value="draft">Termasuk invoice draf</option>
+              </select>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="rt w-full min-w-[1040px] text-left text-sm">
+                <thead class="bg-slate-50/70 text-xs text-slate-400">
+                  <tr>
+                    <th class="px-5 py-3">Invoice</th>
+                    <th class="px-5 py-3">Pelanggan</th>
+                    <th class="px-5 py-3">Objek</th>
+                    <th class="px-5 py-3 text-right">Sisa</th>
+                    <th class="px-5 py-3">Umur</th>
+                    <th class="px-5 py-3">Terakhir ditagih</th>
+                    <th class="px-5 py-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="collectRows" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-slate-400">
+            Umur dihitung dari tanggal invoice. Invoice berstatus draf baru muncul bila Anda memilih "Termasuk invoice
+            draf".
+          </p>
+        </section>
+
+        <section id="page-settings" class="page">
+          <div class="mb-6">
+            <p class="text-sm text-slate-500">Konfigurasi</p>
+            <h2 class="mt-1 text-2xl font-semibold">Pengaturan</h2>
+          </div>
+          <div class="max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+            <h3 class="font-semibold">Integrasi backend</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-500">
+              Halaman ini sekarang menggunakan data demo. Pada tahap backend, seluruh data pelanggan, invoice,
+              pembayaran, nomor invoice, status, dan perhitungan akan berasal dari Supabase melalui API server.
+            </p>
+            <div class="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
+              MODE DEMO — belum terhubung ke Supabase.
+            </div>
+          </div>
+          <div class="mt-6 max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+            <h3 class="font-semibold">Penyimpanan lokal</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-500">
+              Selama mode demo, semua pelanggan, invoice, dan pembayaran disimpan di localStorage peramban ini. Data
+              bertahan setelah halaman ditutup, dan hanya ada di perangkat ini.
+            </p>
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <span id="storageBadge" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600"
+                >Memuat...</span
+              ><button
+                id="resetDemo"
+                class="rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50"
+              >
+                Reset ke data demo
+              </button>
+            </div>
+          </div>
+          <div class="mt-6 max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+            <h3 class="font-semibold">Keamanan</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-500">
+              Akun aktif: <strong id="authUserLabel">-</strong>. Kata sandi disimpan sebagai sidik jari (hash
+              PBKDF2-SHA256), bukan teks biasa.
+            </p>
+            <form id="passForm" class="mt-5 space-y-4">
+              <label class="block text-sm font-medium"
+                >Kata sandi sekarang<input
+                  id="curPass"
+                  type="password"
+                  autocomplete="current-password"
+                  class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm"
+              /></label>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <label class="block text-sm font-medium"
+                  >Kata sandi baru<input
+                    id="newPass"
+                    type="password"
+                    autocomplete="new-password"
+                    class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm" /></label
+                ><label class="block text-sm font-medium"
+                  >Ulangi kata sandi baru<input
+                    id="newPass2"
+                    type="password"
+                    autocomplete="new-password"
+                    class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm"
+                /></label>
+              </div>
+              <div id="passMsg" class="hidden rounded-xl px-4 py-3 text-sm"></div>
+              <button class="rounded-xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white">
+                Simpan kata sandi baru
+              </button>
+            </form>
+            <div class="mt-5 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-800">
+              Penting: login ini hanya pengaman tampilan di peramban ini. Karena aplikasi masih berjalan tanpa server,
+              siapa pun yang bisa membuka berkas ini tetap dapat mengakses data. Pengamanan sungguhan baru ada setelah
+              backend aktif.
+            </div>
+          </div>
+        </section>
+        <section id="page-invoice-detail" class="page">
+          <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between no-print">
+            <div class="flex items-start justify-between gap-3 sm:block">
+              <div class="min-w-0">
+                <button id="backInvoices" class="mb-2 text-sm font-medium text-slate-500 hover:text-slate-900">
+                  ← Kembali ke invoice
+                </button>
+                <h2 class="text-xl font-semibold sm:text-2xl">Detail Invoice</h2>
+                <p id="detailNumberTop" class="mt-1 truncate text-sm text-slate-400"></p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
+              <div class="col-span-2 sm:col-span-1">
+                <button
+                  id="statusBtn"
+                  type="button"
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                  aria-controls="statusMenu"
+                  class="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold hover:bg-slate-50 sm:w-auto"
+                >
+                  <span class="flex items-center gap-2"
+                    ><span id="statusDot" class="h-2.5 w-2.5 rounded-full bg-slate-400"></span
+                    ><span id="statusBtnLabel">Status</span></span
+                  ><svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="h-3.5 w-3.5 text-slate-400"
+                  >
+                    <path d="M6 8.5l4 4 4-4" />
+                  </svg>
+                </button>
+              </div>
+              <button
+                id="detailPublishBtn"
+                class="col-span-2 hidden rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 sm:col-span-1"
+              >
+                Terbitkan
+              </button>
+              <button
+                id="detailPdfBtn"
+                class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-slate-50"
+              >
+                PDF
+              </button>
+              <button
+                id="detailCollectBtn"
+                class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+              >
+                Tagih
+              </button>
+              <button
+                id="detailPaymentBtn"
+                class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white"
+              >
+                + Pembayaran
+              </button>
+              <div>
+                <button
+                  id="detailMoreBtn"
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                  aria-controls="detailMoreMenu"
+                  class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-slate-50"
+                >
+                  Lebih<svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="h-3.5 w-3.5 text-slate-400"
+                  >
+                    <path d="M6 8.5l4 4 4-4" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid gap-6 xl:grid-cols-[1.45fr_.7fr]">
+            <div class="min-w-0">
+              <div id="invoicePreview" class="invoice-paper rounded-2xl border border-slate-200 p-4 sm:p-9">
+                <div
+                  class="flex flex-col gap-6 border-b border-slate-200 pb-7 sm:flex-row sm:items-start sm:justify-between"
+                >
+                  <div>
+                    <div
+                      class="mb-3 grid h-11 w-11 place-items-center rounded-xl bg-slate-950 text-sm font-bold text-white"
+                    >
+                      RJ
+                    </div>
+                    <h3 class="text-xl font-bold tracking-tight">RUMAH JOK PONTIANAK</h3>
+                    <p class="mt-1 text-sm text-slate-500">Restorasi Sofa · Kursi · Upholstery</p>
+                    <p class="mt-2 text-xs leading-5 text-slate-400">
+                      Pontianak, Kalimantan Barat<br />Invoice digital resmi
+                    </p>
+                  </div>
+                  <div class="sm:text-right">
+                    <div class="text-xs font-semibold uppercase tracking-[.15em] text-slate-400">Invoice</div>
+                    <div id="pNumber" class="mt-1 text-lg font-bold"></div>
+                    <div id="pDate" class="mt-1 text-sm text-slate-500"></div>
+                    <div id="pStatus" class="mt-3"></div>
+                  </div>
+                </div>
+                <div class="grid gap-6 border-b border-slate-200 py-7 sm:grid-cols-2">
+                  <div>
+                    <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Bill To</div>
+                    <div id="pCustomer" class="mt-2 font-semibold"></div>
+                    <div id="pPhone" class="mt-1 text-sm text-slate-500"></div>
+                    <div id="pAddress" class="mt-1 text-sm text-slate-500"></div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Objek Pekerjaan</div>
+                    <div id="pObject" class="mt-2 font-semibold"></div>
+                    <div id="pDescription" class="mt-1 text-sm leading-5 text-slate-500"></div>
+                  </div>
+                </div>
+                <div class="py-7">
+                  <table class="w-full text-sm">
+                    <thead class="border-b border-slate-200 text-left text-xs text-slate-400">
+                      <tr>
+                        <th class="pb-3">Deskripsi</th>
+                        <th class="pb-3 text-right">Qty</th>
+                        <th class="pb-3 text-right">Harga</th>
+                        <th class="pb-3 text-right">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody id="pItems" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                  <div class="ml-auto mt-7 max-w-sm space-y-3 text-sm">
+                    <div class="flex justify-between">
+                      <span class="text-slate-500">Subtotal</span><span id="pSubtotal"></span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-500">Diskon</span><span id="pDiscount"></span>
+                    </div>
+                    <div class="flex justify-between border-t border-slate-200 pt-3 text-lg font-bold">
+                      <span>Total</span><span id="pTotal"></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="grid gap-5 border-t border-slate-200 pt-6 sm:grid-cols-2">
+                  <div>
+                    <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Pembayaran</div>
+                    <div class="mt-2 text-sm text-slate-600">Sudah dibayar: <strong id="pPaid"></strong></div>
+                    <div class="mt-1 text-sm text-slate-600">Sisa: <strong id="pRemaining"></strong></div>
+                  </div>
+                  <div class="sm:text-right">
+                    <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Catatan</div>
+                    <div id="pNotes" class="mt-2 text-sm leading-5 text-slate-500"></div>
+                  </div>
+                </div>
+                <div class="mt-8 border-t border-slate-100 pt-5 text-center text-[11px] text-slate-400">
+                  Terima kasih telah mempercayakan pekerjaan kepada Rumah Jok Pontianak.
+                </div>
+              </div>
+
+              <div class="space-y-4 no-print">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-semibold">Ringkasan pembayaran</h3>
+                    <span id="sideStatus"></span>
+                  </div>
+                  <div class="mt-5 h-2 overflow-hidden rounded-full bg-slate-100">
+                    <div id="paymentProgress" class="h-full rounded-full bg-emerald-500"></div>
+                  </div>
+                  <div class="mt-4 grid grid-cols-2 gap-4">
+                    <div>
+                      <div class="text-xs text-slate-400">Total</div>
+                      <div id="sideTotal" class="mt-1 font-semibold"></div>
+                    </div>
+                    <div>
+                      <div class="text-xs text-slate-400">Sisa</div>
+                      <div id="sideRemaining" class="mt-1 font-semibold"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-semibold">Riwayat pembayaran</h3>
+                    <button id="sideAddPayment" class="text-xs font-semibold text-indigo-600">+ Tambah</button>
+                  </div>
+                  <div id="paymentHistory" class="mt-4 space-y-3"></div>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-semibold">Penagihan</h3>
+                    <button id="sideCollectBtn" class="text-xs font-semibold text-indigo-600">+ Tagih</button>
+                  </div>
+                  <div id="collectSummary" class="mt-3 text-sm leading-6 text-slate-500">Belum pernah ditagih.</div>
+                  <div id="collectPromiseNote" class="mt-2"></div>
+                  <div id="collectionHistory" class="mt-4 space-y-2"></div>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+                  <h3 class="font-semibold">Bagikan invoice</h3>
+                  <p class="mt-1 text-sm leading-5 text-slate-500">
+                    Kirim link invoice publik melalui WhatsApp setelah backend aktif.
+                  </p>
+                  <div class="mt-4 grid gap-2">
+                    <button id="sideWa" class="rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white">
+                      Salin link invoice</button
+                    ><button id="sidePdf" class="rounded-xl border border-slate-200 py-2.5 text-sm font-semibold">
+                      Download / Print PDF
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- CUSTOMER MODAL -->
+    <div id="customerModal" class="modal fixed inset-0 z-[80] grid place-items-center bg-slate-950/40 p-4">
+      <div class="modal-panel w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+        <div class="flex justify-between">
+          <div>
+            <h3 id="customerModalTitle" class="text-lg font-semibold">Tambah pelanggan</h3>
+            <p id="customerModalHint" class="mt-1 text-sm text-slate-400">Data pelanggan untuk invoice.</p>
+          </div>
+          <button data-close="customerModal">✕</button>
+        </div>
+        <form id="customerForm" class="mt-6 space-y-4">
+          <input
+            id="newName"
+            required
+            placeholder="Nama pelanggan"
+            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm"
+          /><input
+            id="newPhone"
+            required
+            placeholder="Nomor WhatsApp"
+            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm"
+          /><textarea
+            id="newAddress"
+            placeholder="Alamat"
+            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm"
+          ></textarea
+          ><button class="w-full rounded-xl bg-slate-950 py-3 text-sm font-semibold text-white">Simpan</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- INVOICE CREATE MODAL -->
+    <div id="invoiceModal" class="modal fixed inset-0 z-[80] overflow-y-auto bg-slate-950/40 p-4">
+      <div class="modal-panel mx-auto my-5 w-full max-w-3xl rounded-2xl bg-white shadow-2xl">
+        <div class="flex justify-between border-b border-slate-100 p-6">
+          <div>
+            <h3 id="invoiceModalTitle" class="text-lg font-semibold">Invoice baru</h3>
+            <p class="mt-1 text-sm text-slate-400">
+              Setelah dibuat, invoice dapat dibuka untuk PDF, WhatsApp, dan pembayaran.
+            </p>
+          </div>
+          <button data-close="invoiceModal">✕</button>
+        </div>
+        <form id="invoiceForm" class="space-y-5 p-6">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="text-sm font-medium"
+              >Pelanggan<select
+                id="iCustomer"
+                required
+                class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"
+              ></select></label
+            ><label class="text-sm font-medium"
+              >Tanggal<input
+                id="iDate"
+                type="date"
+                required
+                class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"
+            /></label>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <input
+              id="iObjectType"
+              required
+              list="objectTypeList"
+              placeholder="Jenis objek — Sofa / Kursi / Spring Bed"
+              class="rounded-xl border border-slate-200 px-4 py-3 text-sm"
+            /><datalist id="objectTypeList">
+              <option value="Sofa"></option>
+              <option value="Sofa Sudut"></option>
+              <option value="Sofa Bed"></option>
+              <option value="Sofa Kulit"></option>
+              <option value="Kursi Makan"></option>
+              <option value="Kursi Tamu"></option>
+              <option value="Kursi Kantor"></option>
+              <option value="Spring Bed"></option>
+              <option value="Headboard"></option>
+              <option value="Bantal &amp; Guling"></option>
+              <option value="Jok Mobil"></option></datalist
+            ><input
+              id="iObjectName"
+              required
+              placeholder="Nama objek — Sofa minimalis 3 seater"
+              class="rounded-xl border border-slate-200 px-4 py-3 text-sm"
+            />
+          </div>
+          <textarea
+            id="iDescription"
+            placeholder="Deskripsi pekerjaan"
+            rows="2"
+            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm"
+          ></textarea>
+          <div>
+            <div class="mb-3 flex justify-between">
+              <div>
+                <h4 class="font-semibold">Item pekerjaan</h4>
+                <p class="text-xs text-slate-400">Backend nanti tetap menghitung ulang.</p>
+              </div>
+              <button type="button" id="addItem" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">
+                + Item
+              </button>
+            </div>
+            <div id="items" class="space-y-2"></div>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="text-sm font-medium"
+              >Diskon<input
+                id="iDiscount"
+                type="number"
+                min="0"
+                value="0"
+                class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3"
+            /></label>
+            <div class="rounded-xl bg-slate-50 p-4">
+              <div class="flex justify-between text-sm"><span>Subtotal</span><strong id="iSubtotal">Rp 0</strong></div>
+              <div class="mt-2 flex justify-between text-base"><span>Total</span><strong id="iTotal">Rp 0</strong></div>
+            </div>
+          </div>
+          <button id="invoiceSubmitBtn" class="w-full rounded-xl bg-slate-950 py-3.5 text-sm font-semibold text-white">
+            Buat Invoice
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- PAYMENT MODAL -->
+    <div id="paymentModal" class="modal fixed inset-0 z-[90] grid place-items-center bg-slate-950/40 p-4">
+      <div class="modal-panel w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+        <div class="flex justify-between">
+          <div>
+            <h3 class="text-lg font-semibold">Tambah pembayaran</h3>
+            <p id="paymentInvoiceLabel" class="mt-1 text-sm text-slate-400"></p>
+          </div>
+          <button data-close="paymentModal">✕</button>
+        </div>
+        <form id="paymentForm" class="mt-6 space-y-4">
+          <div class="rounded-xl bg-slate-50 p-4 text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Sisa pembayaran</span><strong id="paymentRemainingLabel"></strong>
+            </div>
+          </div>
+          <label class="block text-sm font-medium"
+            >Jumlah<input
+              id="paymentAmount"
+              required
+              type="number"
+              min="1"
+              class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3"
+          /></label>
+          <label class="block text-sm font-medium"
+            >Metode<select id="paymentMethod" class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3">
+              <option value="CASH">Tunai</option>
+              <option value="TRANSFER">Transfer</option>
+              <option value="QRIS">QRIS</option>
+              <option value="OTHER">Lainnya</option>
+            </select></label
+          >
+          <label class="block text-sm font-medium"
+            >Tanggal<input
+              id="paymentDate"
+              type="date"
+              required
+              class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3"
+          /></label>
+          <textarea
+            id="paymentNotes"
+            placeholder="Catatan pembayaran"
+            class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm"
+          ></textarea>
+          <button class="w-full rounded-xl bg-slate-950 py-3 font-semibold text-white">Simpan Pembayaran</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- COLLECT MODAL -->
+    <div id="collectModal" class="modal fixed inset-0 z-[95] overflow-y-auto bg-slate-950/40 p-4">
+      <div class="modal-panel mx-auto my-5 w-full max-w-2xl rounded-2xl bg-white shadow-2xl">
+        <div class="flex justify-between border-b border-slate-100 p-6">
+          <div>
+            <h3 class="text-lg font-semibold">Tagih pelanggan</h3>
+            <p id="collectInvoiceLabel" class="mt-1 text-sm text-slate-400"></p>
+          </div>
+          <button data-close="collectModal">✕</button>
+        </div>
+        <div class="space-y-5 p-6">
+          <div class="grid gap-4 sm:grid-cols-3">
+            <label class="block text-sm font-medium"
+              >Nada pesan<select
+                id="collectTone"
+                class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"
+              >
+                <option value="HALUS">Halus - sekadar mengingatkan</option>
+                <option value="SEDANG">Sedang - menindaklanjuti</option>
+                <option value="TEGAS">Tegas - mendesak</option>
+              </select></label
+            >
+            <label class="block text-sm font-medium"
+              >Cara<select id="collectMethod" class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">
+                <option value="WHATSAPP">WhatsApp</option>
+                <option value="TELEPON">Telepon</option>
+                <option value="LANGSUNG">Bertemu langsung</option>
+                <option value="SMS">SMS</option>
+              </select></label
+            >
+            <label class="block text-sm font-medium"
+              >Hasil<select id="collectResult" class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">
+                <option value="MENUNGGU">Menunggu jawaban</option>
+                <option value="JANJI">Janji bayar</option>
+                <option value="BELUM">Belum ada respon</option>
+                <option value="DIBICARAKAN">Masih dibicarakan</option>
+                <option value="GAGAL">Tidak bisa dihubungi</option>
+              </select></label
+            >
+          </div>
+          <label class="block text-sm font-medium"
+            >Pesan yang akan dikirim<textarea
+              id="collectMessage"
+              rows="7"
+              class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm leading-6"
+            ></textarea>
+          </label>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="block text-sm font-medium"
+              >Tanggal janji bayar (opsional)<input
+                id="collectPromise"
+                type="date"
+                class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" /></label
+            ><label class="block text-sm font-medium"
+              >Catatan (opsional)<input
+                id="collectNote"
+                placeholder="Mis. minta rincian dikirim ulang"
+                class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"
+            /></label>
+          </div>
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <button id="collectWaBtn" class="flex-1 rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white">
+              Kirim WhatsApp & catat</button
+            ><button id="collectCopyBtn" class="flex-1 rounded-xl border border-slate-200 py-3 text-sm font-semibold">
+              Salin pesan</button
+            ><button id="collectLogBtn" class="flex-1 rounded-xl bg-slate-950 py-3 text-sm font-semibold text-white">
+              Catat saja
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGIN GATE -->
+    <div id="authGate" class="fixed inset-0 z-[200] overflow-y-auto bg-slate-950">
+      <div class="grid min-h-full lg:grid-cols-[1.05fr_.95fr]">
+        <!-- Panel kiri: identitas usaha (hanya layar besar) -->
+        <div class="relative hidden flex-col justify-between overflow-hidden p-10 lg:flex xl:p-14">
+          <div
+            class="pointer-events-none absolute inset-0"
+            style="background: radial-gradient(120% 80% at 12% 0%, #1e293b 0%, #0f172a 42%, #020617 100%)"
+          ></div>
+          <div
+            class="pointer-events-none absolute -left-24 top-1/4 h-72 w-72 rounded-full bg-indigo-600/20 blur-3xl"
+          ></div>
+          <div
+            class="pointer-events-none absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl"
+          ></div>
+          <div class="relative flex items-center gap-3">
+            <div class="grid h-11 w-11 place-items-center rounded-2xl bg-white text-sm font-bold text-slate-900">
+              RJ
+            </div>
+            <div>
+              <div class="font-semibold tracking-tight text-white">Rumah Jok</div>
+              <div class="text-xs text-slate-400">Pontianak · Kalimantan Barat</div>
+            </div>
+          </div>
+          <div class="relative">
+            <p class="text-[11px] font-bold uppercase tracking-[.22em] text-indigo-400">Panel Admin</p>
+            <h2 class="mt-3 text-4xl font-semibold leading-[1.15] tracking-tight text-white xl:text-5xl">
+              Kelola sofa,<br />tagihan, dan<br />pelanggan.
+            </h2>
+            <p class="mt-5 max-w-sm text-sm leading-6 text-slate-400">
+              Satu tempat untuk mencatat pekerjaan restorasi, menerbitkan invoice, dan menindaklanjuti pembayaran.
+            </p>
+            <div class="mt-9 space-y-3">
+              <div class="flex items-center gap-3 text-sm text-slate-300">
+                <span class="grid h-8 w-8 place-items-center rounded-xl bg-white/5 text-indigo-300 ring-1 ring-white/10"
+                  ><svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="h-4 w-4"
+                  >
+                    <path d="M4 6h12v8H4z" />
+                    <path d="M4 9h12" /></svg></span
+                >Invoice &amp; pembayaran tercatat rapi
+              </div>
+              <div class="flex items-center gap-3 text-sm text-slate-300">
+                <span
+                  class="grid h-8 w-8 place-items-center rounded-xl bg-white/5 text-emerald-300 ring-1 ring-white/10"
+                  ><svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="h-4 w-4"
+                  >
+                    <path d="M10 16s5-3.2 5-7a5 5 0 10-10 0c0 3.8 5 7 5 7z" />
+                    <circle cx="10" cy="9" r="1.6" /></svg></span
+                >Tahu siapa yang perlu ditagih
+              </div>
+              <div class="flex items-center gap-3 text-sm text-slate-300">
+                <span class="grid h-8 w-8 place-items-center rounded-xl bg-white/5 text-amber-300 ring-1 ring-white/10"
+                  ><svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="h-4 w-4"
+                  >
+                    <path d="M6 3.5h8v13H6z" />
+                    <path d="M8 7h4M8 10h4M8 13h2" /></svg></span
+                >Data tersimpan di perangkat ini
+              </div>
+            </div>
+          </div>
+          <p class="relative text-xs text-slate-500">© 2026 Rumah Jok Pontianak</p>
+        </div>
+
+        <!-- Panel kanan: formulir masuk -->
+        <div class="flex items-center justify-center bg-white px-5 py-10 sm:px-10 lg:bg-slate-50 lg:px-14">
+          <div class="w-full max-w-[26rem]">
+            <div class="mb-8 flex items-center gap-3 lg:hidden">
+              <div class="grid h-11 w-11 place-items-center rounded-2xl bg-slate-950 text-sm font-bold text-white">
+                RJ
+              </div>
+              <div>
+                <div class="font-semibold tracking-tight">Rumah Jok</div>
+                <div class="text-xs text-slate-500">Pontianak · Admin</div>
+              </div>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:p-8">
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700"
+                ><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Mode demo offline</span
+              >
+              <h1 class="mt-4 text-2xl font-semibold tracking-tight text-slate-900">Masuk ke panel admin</h1>
+              <p class="mt-1.5 text-sm leading-6 text-slate-500">
+                Masukkan akun Anda untuk membuka data pelanggan, invoice, dan penagihan.
+              </p>
+
+              <form id="loginForm" class="mt-7 space-y-4">
+                <label class="block"
+                  ><span class="mb-1.5 block text-sm font-semibold text-slate-700">Nama pengguna</span>
+                  <span class="relative block">
+                    <span
+                      class="pointer-events-none absolute inset-y-0 left-0 grid w-11 place-items-center text-slate-400"
+                      ><svg
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        class="h-4 w-4"
+                      >
+                        <circle cx="10" cy="7.5" r="2.6" />
+                        <path d="M4.8 16c.7-2.6 2.8-4 5.2-4s4.5 1.4 5.2 4" /></svg
+                    ></span>
+                    <input
+                      id="loginUser"
+                      autocomplete="username"
+                      required
+                      class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                    />
+                  </span>
+                </label>
+                <label class="block"
+                  ><span class="mb-1.5 block text-sm font-semibold text-slate-700">Kata sandi</span>
+                  <span class="relative block">
+                    <span
+                      class="pointer-events-none absolute inset-y-0 left-0 grid w-11 place-items-center text-slate-400"
+                      ><svg
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        class="h-4 w-4"
+                      >
+                        <rect x="4.5" y="8.5" width="11" height="7" rx="2" />
+                        <path d="M7.5 8.5V6.8a2.5 2.5 0 015 0v1.7" /></svg
+                    ></span>
+                    <input
+                      id="loginPass"
+                      type="password"
+                      autocomplete="current-password"
+                      required
+                      class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-16 text-sm text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                    />
+                    <button
+                      type="button"
+                      id="togglePass"
+                      class="absolute inset-y-0 right-1.5 my-auto h-8 rounded-lg px-3 text-xs font-semibold text-slate-500 hover:bg-slate-100"
+                    >
+                      Lihat
+                    </button>
+                  </span>
+                </label>
+                <label class="flex cursor-pointer items-center gap-2.5 text-sm text-slate-600"
+                  ><input
+                    id="loginRemember"
+                    type="checkbox"
+                    class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900/20"
+                  />
+                  Ingat saya di perangkat ini</label
+                >
+                <div
+                  id="loginError"
+                  role="alert"
+                  class="hidden items-start gap-2 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+                ></div>
+                <button
+                  id="loginSubmit"
+                  class="w-full rounded-xl bg-slate-950 py-3.5 text-sm font-semibold text-white transition hover:bg-slate-800 active:scale-[.99] disabled:opacity-60"
+                >
+                  Masuk
+                </button>
+              </form>
+
+              <div class="mt-6 flex items-center gap-3">
+                <span class="h-px flex-1 bg-slate-200"></span
+                ><span class="text-[11px] font-semibold uppercase tracking-[.15em] text-slate-400">Akun awal</span
+                ><span class="h-px flex-1 bg-slate-200"></span>
+              </div>
+              <div class="mt-4 flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3">
+                <div class="min-w-0 font-mono text-[13px] text-slate-700">
+                  admin<span class="text-slate-400"> / </span>admin123
+                </div>
+                <button
+                  id="fillDefaultBtn"
+                  type="button"
+                  class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  Isi otomatis
+                </button>
+              </div>
+              <button id="forgotBtn" type="button" class="mt-4 text-xs font-semibold text-indigo-600 hover:underline">
+                Lupa kata sandi?
+              </button>
+              <div id="forgotBox" class="mt-2 hidden rounded-xl bg-slate-50 p-4 text-xs leading-5 text-slate-500">
+                Pada mode offline tidak ada pemulihan lewat email. Tombol di bawah hanya mengembalikan akun login ke
+                pengaturan awal; data pelanggan dan invoice tidak dihapus.<button
+                  id="resetAuthBtn"
+                  type="button"
+                  class="mt-3 block w-full rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                >
+                  Kembalikan akun ke admin / admin123
+                </button>
+              </div>
+            </div>
+
+            <p class="mt-6 text-center text-xs leading-5 text-slate-500">
+              Data pelanggan dan invoice tetap tersimpan di perangkat ini.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCRIM MENU -->
+    <div id="menuScrim" class="fixed inset-0 z-[60] bg-slate-950/40 backdrop-blur-[2px]"></div>
+
+    <!-- MENU UBAH STATUS (level body) -->
+    <div
+      id="statusMenu"
+      role="menu"
+      aria-label="Ubah status invoice"
+      data-width="248"
+      class="menu-pop menu-sheet fixed z-[70] hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl"
+    >
+      <div class="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">
+        Ubah status invoice
+      </div>
+      <button type="button" role="menuitem" data-status="DRAFT" class="menu-item">
+        <span class="h-2.5 w-2.5 rounded-full bg-slate-400"></span><span class="flex-1">Draf</span
+        ><svg
+          class="menu-check hidden"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 10.5l3.2 3.2L15 7" />
+        </svg>
+      </button>
+      <button type="button" role="menuitem" data-status="ISSUED" class="menu-item">
+        <span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span><span class="flex-1">Diterbitkan</span
+        ><svg
+          class="menu-check hidden"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 10.5l3.2 3.2L15 7" />
+        </svg>
+      </button>
+      <button type="button" role="menuitem" data-status="PARTIAL" class="menu-item">
+        <span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span><span class="flex-1">Dibayar sebagian</span
+        ><svg
+          class="menu-check hidden"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 10.5l3.2 3.2L15 7" />
+        </svg>
+      </button>
+      <button type="button" role="menuitem" data-status="PAID" class="menu-item">
+        <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span><span class="flex-1">Lunas</span
+        ><svg
+          class="menu-check hidden"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 10.5l3.2 3.2L15 7" />
+        </svg>
+      </button>
+      <div class="my-1.5 border-t border-slate-100"></div>
+      <button type="button" role="menuitem" data-status="CANCELLED" class="menu-item danger">
+        <span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span><span class="flex-1">Dibatalkan</span
+        ><svg
+          class="menu-check hidden"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 10.5l3.2 3.2L15 7" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- MENU AKSI INVOICE (di level body agar posisinya akurat di segala kondisi) -->
+    <div
+      id="detailMoreMenu"
+      role="menu"
+      aria-label="Aksi invoice lain"
+      data-width="240"
+      class="menu-pop menu-sheet fixed z-[70] hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl"
+    >
+      <div class="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Bagikan</div>
+      <button id="detailWaBtn" role="menuitem" class="menu-item">
+        <svg
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M10 3a7 7 0 00-6 10.5L3 17l3.6-.9A7 7 0 1010 3z" />
+          <path d="M7.5 7.5c0 3 2 5 5 5" /></svg
+        >Kirim via WhatsApp
+      </button>
+      <button id="detailShareBtn" role="menuitem" class="menu-item">
+        <svg
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="7.5" y="7.5" width="9" height="9" rx="2" />
+          <path d="M12.5 7.5v-2a2 2 0 00-2-2h-5a2 2 0 00-2 2v5a2 2 0 002 2h2" /></svg
+        >Salin link invoice
+      </button>
+      <button id="detailPreviewBtn" role="menuitem" class="menu-item">
+        <svg
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M2.5 10S5.5 4.5 10 4.5 17.5 10 17.5 10 14.5 15.5 10 15.5 2.5 10 2.5 10z" />
+          <circle cx="10" cy="10" r="2" /></svg
+        >Lihat pratinjau
+      </button>
+      <div class="my-1.5 border-t border-slate-100"></div>
+      <div class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Ubah</div>
+      <button id="detailEditBtn" role="menuitem" class="menu-item">
+        <svg
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M13.5 3.9l2.6 2.6L7 15.6l-3.4.8.8-3.4z" /></svg
+        >Edit invoice
+      </button>
+      <button id="detailDeleteBtn" role="menuitem" class="menu-item danger">
+        <svg
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M4.5 6.5h11M8 6.5V5a1 1 0 011-1h2a1 1 0 011 1v1.5M6.5 6.5l.6 8.1a1.5 1.5 0 001.5 1.4h2.8a1.5 1.5 0 001.5-1.4l.6-8.1"
+          /></svg
+        >Hapus invoice
+      </button>
+    </div>
+
+    <!-- AKSES CEPAT (ponsel) -->
+    <nav
+      id="mobileBar"
+      class="no-print fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-xl lg:hidden"
+      style="padding-bottom: env(safe-area-inset-bottom)"
+    >
+      <div class="grid grid-cols-4">
+        <button
+          data-mob="invoices"
+          class="mob-btn flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-500"
+        >
+          <span class="text-lg leading-none">▤</span>Invoice
+        </button>
+        <button
+          data-mob="collections"
+          class="mob-btn flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-500"
+        >
+          <span class="text-lg leading-none">✉</span>Penagihan
+        </button>
+        <button
+          id="mobNewInvoice"
+          class="flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-500"
+        >
+          <span class="text-lg leading-none">＋</span>Baru
+        </button>
+        <button
+          data-mob="customers"
+          class="mob-btn flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-500"
+        >
+          <span class="text-lg leading-none">♙</span>Pelanggan
+        </button>
+      </div>
+    </nav>
+
+    <div
+      id="toast"
+      role="status"
+      aria-live="polite"
+      class="toast fixed bottom-5 right-5 z-[100] rounded-xl bg-slate-950 px-4 py-3 text-sm font-medium text-white shadow-xl"
+    ></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
