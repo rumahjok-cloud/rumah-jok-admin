@@ -1,88 +1,105 @@
-# Rumah Jok Pontianak — Panel Admin V2
+# Rumah Jok Pontianak — Panel Admin
 
-Aplikasi web statis (tanpa server, tanpa proses build) untuk mengelola pelanggan,
-invoice, pembayaran, dan penagihan usaha restorasi sofa/kursi/upholstery.
+Aplikasi web untuk mengelola pelanggan, invoice, pembayaran, dan penagihan usaha
+restorasi sofa/kursi/upholstery. Berjalan tanpa proses build, dengan Supabase
+sebagai database dan autentikasi.
 
 ## Struktur berkas
 
 | Berkas | Isi |
 | --- | --- |
-| `index.html` | Markup saja. Tailwind dimuat dari CDN. |
-| `styles.css` | Gaya kustom pelengkap Tailwind (menu, tabel ponsel, cetak). |
-| `app.js` | Seluruh logika aplikasi. |
-| `.prettierrc.json` | Aturan format (printWidth 120, tab 2, petik tunggal, LF). |
+| `index.html` | Panel admin (markup). Tailwind dari CDN. |
+| `invoice.html` | Halaman invoice publik untuk pelanggan. |
+| `styles.css` | Gaya kustom: menu, tabel ponsel, modal, gaya cetak. |
+| `config.js` | URL dan anon key Supabase. **Perlu Anda isi.** |
+| `db.js` | Lapisan data: semua komunikasi dengan Supabase. |
+| `app.js` | Logika panel admin. |
+| `supabase/schema.sql` | Skema tabel, Row Level Security, fungsi invoice publik. |
+| `.prettierrc.json` | Aturan format kode. |
 
-Urutan pemuatan penting: Tailwind CDN → `styles.css` → `app.js` (di akhir `<body>`).
+Urutan pemuatan skrip penting: Tailwind → Supabase JS → `config.js` → `db.js` → `app.js`.
 
-## Menjalankan
+## Penyiapan (sekali saja)
 
-Buka `index.html` langsung di peramban (mode `file://`), atau layani sebagai
-berkas statis:
+### 1. Buat proyek Supabase
 
-```powershell
-npx --yes serve .
-```
+Buat proyek baru di [supabase.com](https://supabase.com). Pilih region terdekat
+(Singapore untuk Indonesia). Simpan kata sandi database yang diberikan.
 
-Login awal: **admin / admin123** (tombol "Isi otomatis" mengisi otomatis).
+### 2. Jalankan skema
+
+Di dashboard Supabase, buka **SQL Editor → New query**, tempel seluruh isi
+`supabase/schema.sql`, lalu tekan **Run**.
+
+Skrip ini membuat tabel, mengaktifkan Row Level Security, dan menambahkan fungsi
+`get_public_invoice` untuk halaman publik. Aman dijalankan berulang.
+
+### 3. Isi `config.js`
+
+Buka **Project Settings → API**, lalu salin dua nilai ke `config.js`:
+
+- **Project URL** → `SUPABASE_URL`
+- **anon public** key → `SUPABASE_ANON_KEY`
+
+anon key memang bersifat publik dan aman ditaruh di sisi klien. Keamanan data
+dijaga oleh Row Level Security di database. **Jangan pernah** menaruh
+`service_role` key di berkas ini.
+
+### 4. Buat akun admin
+
+Buka **Authentication → Users → Add user**, isi email dan kata sandi Anda, lalu
+centang **Auto Confirm User** agar bisa langsung masuk.
+
+### 5. Masuk
+
+Buka aplikasi, masuk dengan email dan kata sandi tersebut. Panel akan mulai
+kosong — isi pelanggan dan invoice dari aplikasi.
+
+## Keamanan data
+
+| Jalur | Siapa yang boleh | Cara kerja |
+| --- | --- | --- |
+| Tabel `customers`, `invoices`, dll | Hanya pemilik yang sudah masuk | Kebijakan `auth.uid() = owner_id` |
+| Satu invoice untuk pelanggan | Siapa pun yang memegang token | Fungsi `get_public_invoice(token)` |
+
+Peran `anon` **tidak** diberi akses ke tabel mana pun. Kalau tabel dibuka untuk
+`anon`, siapa pun yang membaca berkas JS publik dapat membaca seluruh data
+pelanggan. Karena itu akses publik hanya lewat satu fungsi yang mengembalikan
+satu invoice sesuai token, dan tanpa nomor telepon atau alamat pelanggan.
+
+Setiap invoice punya `public_token` (UUID acak). Token inilah yang membentuk
+tautan publik `invoice.html#<token>`.
 
 ## Format kode
 
 ```powershell
-npx --yes prettier@3.6.2 --write index.html styles.css app.js
+npx --yes prettier@3.6.2 --write index.html invoice.html styles.css app.js db.js config.js
 ```
 
 Perhatian: jangan pernah menyalurkan hasil Prettier lewat pipe PowerShell
 (`prettier x.html > out.html`). PowerShell menulis pipa sebagai UTF-16LE dan
 merusak karakter non-ASCII. Selalu pakai `--write`.
 
-## Status saat ini
-
-**Mode demo, belum ada backend.** Semua data disimpan di `localStorage` pada
-peramban, hanya di perangkat ini.
-
-Kunci penyimpanan:
-
-| Kunci | Media | Isi |
-| --- | --- | --- |
-| `rumahjok.admin.v2` | localStorage | pelanggan, invoice, penomoran berikutnya |
-| `rumahjok.auth.v1` | localStorage | nama pengguna, salt, hash PBKDF2 |
-| `rumahjok.session.keep` | localStorage | sesi bila "Ingat saya" dicentang |
-| `rumahjok.session.write` | sessionStorage | sesi sementara |
-
 ## Catatan teknis
 
-- Login hanya pengaman tampilan, bukan keamanan sungguhan. Kata sandi di-hash
-  PBKDF2-SHA256 (120.000 iterasi) lewat `crypto.subtle`, dengan cadangan hash
-  lemah bila `crypto.subtle` tidak tersedia.
-- Namun siapa pun yang dapat membuka berkas ini tetap bisa membaca data, karena
-  semuanya ada di sisi klien.
-- Menu dropdown sengaja diletakkan di level `<body>` lalu diposisikan manual oleh
-  `positionMenu()`; di layar ≤640px berubah menjadi panel bawah lewat `.menu-sheet`.
-- Cetak/PDF hanya menampilkan `#page-invoice-detail` (lihat `@media print` di
-  `styles.css`).
-- Tabel berubah menjadi kartu di ponsel melalui kelas `.rt` dengan atribut `data-l`
-  sebagai label baris.
+- Kata sandi dikelola Supabase Auth dan tidak pernah disimpan di aplikasi.
+  Bila lupa, gunakan tautan "Lupa kata sandi?" pada layar masuk.
+- Status invoice disimpan sebagai pilihan manual. `DRAFT` dan `CANCELLED`
+  dipertahankan; `ISSUED`, `PARTIAL`, dan `PAID` diturunkan dari total pembayaran.
+- Halaman publik memakai token pada bagian hash URL (`#token`) supaya tetap
+  bekerja pada hosting statis tanpa aturan penulisan ulang rute.
+- Cetak/PDF hanya menampilkan halaman detail invoice (lihat `@media print`).
+- Tabel berubah menjadi kartu di ponsel melalui kelas `.rt` dengan atribut `data-l`.
+- Menu dropdown diletakkan di level `<body>` dan diposisikan manual; di layar
+  ≤640px berubah menjadi panel bawah.
 
 ## Diketahui belum beres
 
-- **Link invoice publik belum ada.** `publicInvoiceUrl()` menghasilkan
-  `/invoice/<nomor>`, tetapi rute tersebut belum dibuat. Penjagaan di `shareLink()`
-  hanya mendeteksi `file://`, sehingga setelah di-hosting (HTTPS) tombol *Salin
-  link invoice* akan menyalin tautan 404 tanpa peringatan, dan pesan WhatsApp ikut
-  memuat tautan mati tersebut. Perbaiki sebelum mengirim invoice ke pelanggan.
-- **Data belum tersinkron antar perangkat.** Setiap peramban punya `localStorage`
-  sendiri. Setelah deploy, HP dan laptop tetap menampilkan data berbeda sampai
-  Supabase aktif.
-- **Login bukan pengaman sungguhan.** Kata sandi awal masih tertulis di `app.js`
-  (baris 276, 311, 326). Siapa pun yang membuka perkakas pengembang dapat memanggil
-  `renderAll()` tanpa melewati gerbang login.
-- **Penomoran invoice dihitung di peramban.** Dua orang membuat invoice bersamaan
-  dapat memperoleh nomor yang sama. Harus dipindahkan ke server saat Supabase aktif.
-- **Nama pelanggan asli masih ada di data contoh** (`SEED_INVOICES`), jadi repo
-  sebaiknya tetap privat sampai data contoh diganti nama fiktif.
-
-## Rencana
-
-Repo ini untuk saat ini bersifat privat. Urutan kerja yang disepakati:
-Git → repo privat → deploy statis → baru Supabase (akses langsung dari peramban
-memakai `anon key` + RLS).
+- **Penomoran invoice dihitung di peramban.** Dua orang membuat invoice pada
+  tanggal yang sama dapat memperoleh nomor yang sama. Untuk satu pengguna ini
+  belum menjadi masalah, tetapi perlu dipindahkan ke database bila nanti dipakai
+  lebih dari satu orang.
+- **Belum ada pemulihan tautan publik.** Token invoice tidak dapat direset dari
+  antarmuka; perlu diubah langsung di database bila tautan terlanjur tersebar.
+- **`invoice.html` belum diuji dengan data sungguhan** karena perlu proyek
+  Supabase yang aktif terlebih dahulu.

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Invoice — Rumah Jok Pontianak</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      body {
+        background: #f6f7f9;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen antialiased">
+    <main class="mx-auto max-w-3xl p-4 pb-16 sm:p-6 lg:p-8">
+      <!-- Keadaan memuat -->
+      <div id="loading" class="grid min-h-[60vh] place-items-center">
+        <div class="text-center">
+          <div
+            class="mx-auto h-10 w-10 animate-spin rounded-full border-[3px] border-slate-200 border-t-slate-900"
+          ></div>
+          <p class="mt-4 text-sm text-slate-500">Memuat invoice...</p>
+        </div>
+      </div>
+
+      <!-- Gagal / token tidak ditemukan -->
+      <div id="notFound" class="hidden grid min-h-[60vh] place-items-center">
+        <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-card">
+          <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-rose-50 text-rose-600">
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              class="h-6 w-6"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="M10 6.5v4.2M10 13.3h.01" />
+            </svg>
+          </div>
+          <h1 class="mt-4 text-lg font-semibold tracking-tight">Invoice tidak ditemukan</h1>
+          <p id="notFoundMsg" class="mt-2 text-sm leading-6 text-slate-500">
+            Tautan mungkin salah ketik atau sudah tidak berlaku. Silakan minta tautan baru kepada kami.
+          </p>
+        </div>
+      </div>
+
+      <!-- Invoice -->
+      <div id="content" class="hidden">
+        <div class="mb-4 flex items-center gap-3">
+          <div class="grid h-11 w-11 place-items-center rounded-xl bg-slate-950 text-sm font-bold text-white">RJ</div>
+          <div>
+            <div id="brandName" class="font-semibold tracking-tight">Rumah Jok Pontianak</div>
+            <div class="text-xs text-slate-500">Restorasi Sofa · Kursi · Upholstery</div>
+          </div>
+        </div>
+
+        <div id="paper" class="invoice-paper rounded-2xl border border-slate-200 p-5 sm:p-9">
+          <div class="flex flex-col gap-6 border-b border-slate-200 pb-7 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Ditagihkan kepada</div>
+              <div id="pCustomer" class="mt-2 font-semibold"></div>
+            </div>
+            <div class="sm:text-right">
+              <div class="text-xs font-semibold uppercase tracking-[.15em] text-slate-400">Invoice</div>
+              <div id="pNumber" class="mt-1 text-lg font-bold"></div>
+              <div id="pDate" class="mt-1 text-sm text-slate-500"></div>
+              <div id="pStatus" class="mt-3"></div>
+            </div>
+          </div>
+
+          <div class="border-b border-slate-200 py-7">
+            <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Objek Pekerjaan</div>
+            <div id="pObject" class="mt-2 font-semibold"></div>
+            <div id="pDescription" class="mt-1 text-sm leading-5 text-slate-500"></div>
+          </div>
+
+          <div class="py-7">
+            <table class="w-full text-sm">
+              <thead class="border-b border-slate-200 text-left text-xs text-slate-400">
+                <tr>
+                  <th class="pb-3">Deskripsi</th>
+                  <th class="pb-3 text-right">Qty</th>
+                  <th class="pb-3 text-right">Harga</th>
+                  <th class="pb-3 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody id="pItems" class="divide-y divide-slate-100"></tbody>
+            </table>
+            <div class="ml-auto mt-7 max-w-sm space-y-3 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-500">Subtotal</span><span id="pSubtotal"></span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Diskon</span><span id="pDiscount"></span>
+              </div>
+              <div class="flex justify-between border-t border-slate-200 pt-3 text-lg font-bold">
+                <span>Total</span><span id="pTotal"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid gap-5 border-t border-slate-200 pt-6 sm:grid-cols-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Pembayaran</div>
+              <div class="mt-2 text-sm text-slate-600">Sudah dibayar: <strong id="pPaid"></strong></div>
+              <div class="mt-1 text-sm text-slate-600">Sisa: <strong id="pRemaining"></strong></div>
+            </div>
+            <div class="sm:text-right">
+              <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Catatan</div>
+              <div id="pNotes" class="mt-2 text-sm leading-5 text-slate-500"></div>
+            </div>
+          </div>
+
+          <div class="mt-8 border-t border-slate-100 pt-5 text-center text-[11px] text-slate-400">
+            Terima kasih telah mempercayakan pekerjaan kepada <span id="brandFooter">Rumah Jok Pontianak</span>.
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-col gap-2 sm:flex-row">
+          <button
+            id="printBtn"
+            class="flex-1 rounded-xl bg-slate-950 py-3 text-sm font-semibold text-white hover:bg-slate-800"
+          >
+            Cetak / Simpan PDF
+          </button>
+        </div>
+
+        <p class="mt-5 text-center text-xs leading-5 text-slate-400">
+          Halaman ini hanya menampilkan invoice yang menjadi tautan Anda. Data pelanggan lain tidak dapat diakses dari
+          sini.
+        </p>
+      </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="db.js"></script>
+    <script>
+      /* Halaman invoice publik.
+
+         Token diambil dari bagian hash URL (#token) supaya halaman ini tetap
+         bekerja pada hosting statis tanpa perlu aturan penulisan ulang rute.
+         Database hanya mengembalikan invoice yang tokennya cocok, dan tanpa
+         nomor telepon atau alamat pelanggan. */
+      (function () {
+        var loading = document.getElementById('loading');
+        var notFound = document.getElementById('notFound');
+        var content = document.getElementById('content');
+        var notFoundMsg = document.getElementById('notFoundMsg');
+
+        var LABEL = {
+          DRAFT: 'Draf',
+          ISSUED: 'Diterbitkan',
+          PARTIAL: 'Dibayar sebagian',
+          PAID: 'Lunas',
+          CANCELLED: 'Dibatalkan',
+        };
+        var COLOR = {
+          PAID: 'bg-emerald-50 text-emerald-700',
+          PARTIAL: 'bg-amber-50 text-amber-700',
+          ISSUED: 'bg-indigo-50 text-indigo-700',
+          DRAFT: 'bg-slate-100 text-slate-600',
+          CANCELLED: 'bg-rose-50 text-rose-700',
+        };
+
+        function esc(s) {
+          return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+          });
+        }
+
+        function rupiah(n) {
+          return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            maximumFractionDigits: 0,
+          }).format(n || 0);
+        }
+
+        function tanggal(x) {
+          if (!x) return '-';
+          try {
+            return new Date(x + 'T00:00:00').toLocaleDateString('id-ID', {
+              day: '2-digit',
+              month: 'long',
+              year: 'numeric',
+            });
+          } catch (e) {
+            return x;
+          }
+        }
+
+        function showNotFound(msg) {
+          loading.classList.add('hidden');
+          notFound.classList.remove('hidden');
+          if (msg) notFoundMsg.textContent = msg;
+        }
+
+        function render(inv) {
+          var total = Number(inv.total) || 0;
+          var paid = Number(inv.paid) || 0;
+          var remaining = Math.max(0, total - paid);
+          var items = inv.items || [];
+          var subtotal = items.reduce(function (a, it) {
+            return a + (Number(it.qty) || 0) * (Number(it.price) || 0);
+          }, 0);
+
+          document.getElementById('brandName').textContent = RJ.businessName;
+          document.getElementById('brandFooter').textContent = RJ.businessName;
+          document.title = 'Invoice ' + inv.number + ' — ' + RJ.businessName;
+
+          document.getElementById('pCustomer').textContent = inv.customer || '-';
+          document.getElementById('pNumber').textContent = inv.number || '-';
+          document.getElementById('pDate').textContent = tanggal(inv.date);
+          document.getElementById('pStatus').innerHTML =
+            '<span class="rounded-full px-2.5 py-1 text-[11px] font-semibold ' +
+            (COLOR[inv.status] || COLOR.DRAFT) +
+            '">' +
+            esc(LABEL[inv.status] || inv.status || '-') +
+            '</span>';
+
+          var objek = [inv.objectType, inv.objectName].filter(Boolean).join(' - ');
+          document.getElementById('pObject').textContent = objek || '-';
+          document.getElementById('pDescription').textContent = inv.description || '-';
+
+          document.getElementById('pItems').innerHTML = items.length
+            ? items
+                .map(function (it) {
+                  var qty = Number(it.qty) || 0;
+                  var price = Number(it.price) || 0;
+                  return (
+                    '<tr><td class="py-3">' +
+                    esc(it.description) +
+                    '</td><td class="py-3 text-right">' +
+                    qty +
+                    '</td><td class="py-3 text-right">' +
+                    rupiah(price) +
+                    '</td><td class="py-3 text-right font-medium">' +
+                    rupiah(qty * price) +
+                    '</td></tr>'
+                  );
+                })
+                .join('')
+            : '<tr><td colspan="4" class="py-6 text-center text-slate-400">Tidak ada rincian item.</td></tr>';
+
+          document.getElementById('pSubtotal').textContent = rupiah(subtotal);
+          document.getElementById('pDiscount').textContent = rupiah(inv.discount);
+          document.getElementById('pTotal').textContent = rupiah(total);
+          document.getElementById('pPaid').textContent = rupiah(paid);
+          document.getElementById('pRemaining').textContent = rupiah(remaining);
+          document.getElementById('pNotes').textContent = inv.notes || '-';
+
+          loading.classList.add('hidden');
+          content.classList.remove('hidden');
+        }
+
+        document.getElementById('printBtn').onclick = function () {
+          window.print();
+        };
+
+        var token = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim();
+
+        if (!RJ.configured) {
+          showNotFound('Halaman invoice belum aktif karena Supabase belum dikonfigurasi.');
+          return;
+        }
+        if (!token) {
+          showNotFound('Tautan tidak memuat kode invoice. Pastikan Anda membuka tautan lengkap dari kami.');
+          return;
+        }
+
+        RJ.getPublicInvoice(token)
+          .then(function (inv) {
+            if (!inv || !inv.number) {
+              showNotFound('Invoice tidak ditemukan. Tautan mungkin sudah tidak berlaku.');
+              return;
+            }
+            render(inv);
+          })
+          .catch(function (err) {
+            showNotFound('Gagal memuat invoice: ' + err.message);
+          });
+      })();
+    </script>
+  </body>
+</html>

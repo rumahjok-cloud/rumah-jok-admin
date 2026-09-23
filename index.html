@@ -454,37 +454,33 @@
             <h2 class="mt-1 text-2xl font-semibold">Pengaturan</h2>
           </div>
           <div class="max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
-            <h3 class="font-semibold">Integrasi backend</h3>
+            <h3 class="font-semibold">Backend</h3>
             <p class="mt-2 text-sm leading-6 text-slate-500">
-              Halaman ini sekarang menggunakan data demo. Pada tahap backend, seluruh data pelanggan, invoice,
-              pembayaran, nomor invoice, status, dan perhitungan akan berasal dari Supabase melalui API server.
+              Seluruh data pelanggan, invoice, pembayaran, dan penagihan disimpan di Supabase beserta akun login Anda.
+              Nomor invoice dan status pembayaran dihitung di sisi database, sehingga data tetap konsisten meski dibuka
+              dari beberapa perangkat.
             </p>
-            <div class="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
-              MODE DEMO — belum terhubung ke Supabase.
+            <div class="mt-5 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+              Terhubung ke Supabase — data tersinkron antar perangkat.
             </div>
           </div>
           <div class="mt-6 max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
-            <h3 class="font-semibold">Penyimpanan lokal</h3>
+            <h3 class="font-semibold">Data</h3>
             <p class="mt-2 text-sm leading-6 text-slate-500">
-              Selama mode demo, semua pelanggan, invoice, dan pembayaran disimpan di localStorage peramban ini. Data
-              bertahan setelah halaman ditutup, dan hanya ada di perangkat ini.
+              Setiap perubahan langsung tersimpan dan dapat dibuka dari perangkat lain setelah masuk dengan akun yang
+              sama. Setiap pelanggan hanya dapat melihat invoice miliknya lewat tautan bertoken.
             </p>
             <div class="mt-5 flex flex-wrap items-center gap-3">
               <span id="storageBadge" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600"
                 >Memuat...</span
-              ><button
-                id="resetDemo"
-                class="rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50"
               >
-                Reset ke data demo
-              </button>
             </div>
           </div>
           <div class="mt-6 max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
             <h3 class="font-semibold">Keamanan</h3>
             <p class="mt-2 text-sm leading-6 text-slate-500">
-              Akun aktif: <strong id="authUserLabel">-</strong>. Kata sandi disimpan sebagai sidik jari (hash
-              PBKDF2-SHA256), bukan teks biasa.
+              Akun aktif: <strong id="authUserLabel">-</strong>. Kata sandi dikelola oleh Supabase Auth dan tidak pernah
+              disimpan di aplikasi ini. Untuk menggantinya, isi kata sandi sekarang lalu kata sandi baru di bawah.
             </p>
             <form id="passForm" class="mt-5 space-y-4">
               <label class="block text-sm font-medium"
@@ -514,10 +510,10 @@
                 Simpan kata sandi baru
               </button>
             </form>
-            <div class="mt-5 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-800">
-              Penting: login ini hanya pengaman tampilan di peramban ini. Karena aplikasi masih berjalan tanpa server,
-              siapa pun yang bisa membuka berkas ini tetap dapat mengakses data. Pengamanan sungguhan baru ada setelah
-              backend aktif.
+            <div class="mt-5 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+              Akses data dijaga di sisi database: setiap baris hanya dapat dibaca oleh akun pemiliknya. Peran publik
+              tidak diberi akses ke tabel, sehingga tautan invoice tidak dapat dipakai untuk membaca data pelanggan
+              lain.
             </div>
           </div>
         </section>
@@ -1063,7 +1059,7 @@
                   >
                     <path d="M6 3.5h8v13H6z" />
                     <path d="M8 7h4M8 10h4M8 13h2" /></svg></span
-                >Data tersimpan di perangkat ini
+                >Data tersimpan di Supabase
               </div>
             </div>
           </div>
@@ -1085,17 +1081,32 @@
 
             <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:p-8">
               <span
-                class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700"
-                ><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Mode demo offline</span
+                id="connBadge"
+                class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-600"
+                ><span id="connDot" class="h-1.5 w-1.5 rounded-full bg-slate-400"></span
+                ><span id="connText">Memeriksa koneksi...</span></span
               >
               <h1 class="mt-4 text-2xl font-semibold tracking-tight text-slate-900">Masuk ke panel admin</h1>
               <p class="mt-1.5 text-sm leading-6 text-slate-500">
-                Masukkan akun Anda untuk membuka data pelanggan, invoice, dan penagihan.
+                Masuk dengan email dan kata sandi akun Anda untuk membuka data pelanggan, invoice, dan penagihan.
               </p>
+
+              <!-- Muncul bila config.js belum diisi -->
+              <div id="setupNotice" class="mt-6 hidden rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+                <strong class="block font-semibold">Supabase belum dikonfigurasi</strong>
+                <span class="mt-1 block">
+                  Buka berkas <code class="rounded bg-amber-100 px-1 py-0.5 font-mono text-xs">config.js</code>, lalu
+                  isi <code class="rounded bg-amber-100 px-1 py-0.5 font-mono text-xs">SUPABASE_URL</code> dan
+                  <code class="rounded bg-amber-100 px-1 py-0.5 font-mono text-xs">SUPABASE_ANON_KEY</code> dari menu
+                  Project Settings → API. Setelah itu jalankan
+                  <code class="rounded bg-amber-100 px-1 py-0.5 font-mono text-xs">supabase/schema.sql</code>
+                  di SQL Editor, dan buat akun admin di menu Authentication → Users.
+                </span>
+              </div>
 
               <form id="loginForm" class="mt-7 space-y-4">
                 <label class="block"
-                  ><span class="mb-1.5 block text-sm font-semibold text-slate-700">Nama pengguna</span>
+                  ><span class="mb-1.5 block text-sm font-semibold text-slate-700">Email</span>
                   <span class="relative block">
                     <span
                       class="pointer-events-none absolute inset-y-0 left-0 grid w-11 place-items-center text-slate-400"
@@ -1107,11 +1118,12 @@
                         stroke-linecap="round"
                         class="h-4 w-4"
                       >
-                        <circle cx="10" cy="7.5" r="2.6" />
-                        <path d="M4.8 16c.7-2.6 2.8-4 5.2-4s4.5 1.4 5.2 4" /></svg
+                        <rect x="3" y="5" width="14" height="10" rx="2" />
+                        <path d="M3.5 6l6.5 5 6.5-5" /></svg
                     ></span>
                     <input
                       id="loginUser"
+                      type="email"
                       autocomplete="username"
                       required
                       class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
@@ -1150,14 +1162,6 @@
                     </button>
                   </span>
                 </label>
-                <label class="flex cursor-pointer items-center gap-2.5 text-sm text-slate-600"
-                  ><input
-                    id="loginRemember"
-                    type="checkbox"
-                    class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900/20"
-                  />
-                  Ingat saya di perangkat ini</label
-                >
                 <div
                   id="loginError"
                   role="alert"
@@ -1171,40 +1175,31 @@
                 </button>
               </form>
 
-              <div class="mt-6 flex items-center gap-3">
-                <span class="h-px flex-1 bg-slate-200"></span
-                ><span class="text-[11px] font-semibold uppercase tracking-[.15em] text-slate-400">Akun awal</span
-                ><span class="h-px flex-1 bg-slate-200"></span>
-              </div>
-              <div class="mt-4 flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3">
-                <div class="min-w-0 font-mono text-[13px] text-slate-700">
-                  admin<span class="text-slate-400"> / </span>admin123
+              <div id="forgotWrap">
+                <button id="forgotBtn" type="button" class="mt-4 text-xs font-semibold text-indigo-600 hover:underline">
+                  Lupa kata sandi?
+                </button>
+                <div id="forgotBox" class="mt-2 hidden rounded-xl bg-slate-50 p-4 text-xs leading-5 text-slate-500">
+                  Masukkan email akun Anda, lalu kami kirimkan tautan untuk membuat kata sandi baru.
+                  <input
+                    id="forgotEmail"
+                    type="email"
+                    placeholder="email@contoh.com"
+                    class="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700"
+                  />
+                  <button
+                    id="forgotSendBtn"
+                    type="button"
+                    class="mt-2 block w-full rounded-lg bg-slate-950 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                  >
+                    Kirim tautan reset
+                  </button>
                 </div>
-                <button
-                  id="fillDefaultBtn"
-                  type="button"
-                  class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                >
-                  Isi otomatis
-                </button>
-              </div>
-              <button id="forgotBtn" type="button" class="mt-4 text-xs font-semibold text-indigo-600 hover:underline">
-                Lupa kata sandi?
-              </button>
-              <div id="forgotBox" class="mt-2 hidden rounded-xl bg-slate-50 p-4 text-xs leading-5 text-slate-500">
-                Pada mode offline tidak ada pemulihan lewat email. Tombol di bawah hanya mengembalikan akun login ke
-                pengaturan awal; data pelanggan dan invoice tidak dihapus.<button
-                  id="resetAuthBtn"
-                  type="button"
-                  class="mt-3 block w-full rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50"
-                >
-                  Kembalikan akun ke admin / admin123
-                </button>
               </div>
             </div>
 
             <p class="mt-6 text-center text-xs leading-5 text-slate-500">
-              Data pelanggan dan invoice tetap tersimpan di perangkat ini.
+              Data pelanggan dan invoice tersimpan di Supabase dan dapat dibuka dari perangkat mana pun.
             </p>
           </div>
         </div>
@@ -1417,6 +1412,9 @@
       class="toast fixed bottom-5 right-5 z-[100] rounded-xl bg-slate-950 px-4 py-3 text-sm font-medium text-white shadow-xl"
     ></div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="db.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

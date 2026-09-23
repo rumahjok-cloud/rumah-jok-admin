@@ -3,264 +3,70 @@
    app.js - seluruh logika aplikasi (dipisah dari index.html)
 
    Urutan bagian:
-     1. Data contoh (SEED)
-     2. State + penyimpanan lokal
-     3. Akun & sesi (login, kata sandi, gerbang)
-     4. Utilitas (simpan, format, label, umur tagihan)
-     5. Render (statistik, grafik, tabel, detail invoice)
-     6. Navigasi halaman
-     7. Pelanggan (CRUD)
-     8. Invoice (CRUD)
-     9. Pembayaran
-    10. Menu tekan (status & aksi invoice)
-    11. Penagihan
-    12. Aksi lain (terbitkan, PDF, reset) & inisialisasi
+     1. State aplikasi
+     2. Akun & sesi (Supabase Auth, gerbang login)
+     3. Utilitas (simpan, format, label, umur tagihan)
+     4. Render (statistik, grafik, tabel, detail invoice)
+     5. Navigasi halaman
+     6. Pelanggan (CRUD)
+     7. Invoice (CRUD)
+     8. Pembayaran
+     9. Menu tekan (status & aksi invoice)
+    10. Penagihan
+    11. Aksi lain (terbitkan, PDF) & inisialisasi
 
-   Catatan: belum ada backend. Semua data disimpan di localStorage.
+   Penyimpanan: Supabase (lihat db.js). Tidak ada lagi localStorage.
+   Bila config.js belum diisi, aplikasi menampilkan panduan pengaturan.
    ========================================================================= */
 
-/* ---------- 1. Data contoh (dipakai saat pertama kali dibuka) ---------- */
-const SEED_CUSTOMERS = [
-  { id: 1, name: 'Budi Santoso', phone: '6281233445566', address: 'Pontianak Kota' },
-  { id: 2, name: 'Andi Pratama', phone: '6281377889900', address: 'Sungai Raya' },
-  { id: 3, name: 'CV Maju Jaya', phone: '62561778899', address: 'Siantan' },
-  { id: 4, name: 'Rina Amelia', phone: '6282144556677', address: 'Pontianak Selatan' },
-];
+/* ---------- 1. State aplikasi ---------- */
 
-const SEED_INVOICES = [
-  {
-    id: 1,
-    number: 'RJP-260922-001',
-    customerId: 1,
-    date: '2026-09-22',
-    objectType: 'Sofa',
-    objectName: 'Sofa Minimalis 3 Seater',
-    description: 'Restorasi dan pelapisan ulang sofa ruang tamu.',
-    items: [
-      { description: 'Pelapisan kain sofa full set', qty: 1, price: 4000000 },
-      { description: 'Perbaikan busa dudukan', qty: 1, price: 500000 },
-    ],
-    discount: 0,
-    total: 4500000,
-    paid: 4500000,
-    status: 'PAID',
-    notes: 'Pekerjaan selesai.',
-    payments: [{ amount: 4500000, method: 'TRANSFER', date: '2026-09-22', notes: 'Pelunasan penuh.' }],
-  },
-  {
-    id: 2,
-    number: 'RJP-260921-002',
-    customerId: 3,
-    date: '2026-09-21',
-    objectType: 'Sofa Kulit',
-    objectName: 'Sofa Kulit 3 Seater',
-    description: 'Restorasi upholstery sofa kulit.',
-    items: [
-      { description: 'Ganti kain upholstery', qty: 1, price: 2700000 },
-      { description: 'Perbaikan busa', qty: 1, price: 500000 },
-    ],
-    discount: 0,
-    total: 3200000,
-    paid: 1500000,
-    status: 'PARTIAL',
-    notes: 'Termin kedua setelah pekerjaan selesai.',
-    payments: [{ amount: 1500000, method: 'CASH', date: '2026-09-21', notes: 'Termin pertama.' }],
-    collections: [
-      {
-        date: '2026-09-22',
-        method: 'WHATSAPP',
-        result: 'JANJI',
-        note: 'Sisa akan ditransfer setelah barang selesai.',
-        promiseDate: '2026-09-25',
-      },
-    ],
-  },
-  {
-    id: 3,
-    number: 'RJP-260920-003',
-    customerId: 2,
-    date: '2026-09-20',
-    objectType: 'Sofa Sudut',
-    objectName: 'Sofa Sudut L',
-    description: 'Custom upholstery sofa sudut.',
-    items: [{ description: 'Custom kain sofa sudut', qty: 1, price: 6800000 }],
-    discount: 0,
-    total: 6800000,
-    paid: 0,
-    status: 'ISSUED',
-    notes: '',
-    payments: [],
-  },
-  {
-    id: 4,
-    number: 'RJP-260919-004',
-    customerId: 4,
-    date: '2026-09-19',
-    objectType: 'Kursi Makan',
-    objectName: 'Kursi Makan 6 pcs',
-    description: 'Pelapisan ulang.',
-    items: [{ description: 'Pelapisan 6 kursi', qty: 6, price: 300000 }],
-    discount: 0,
-    total: 1800000,
-    paid: 0,
-    status: 'DRAFT',
-    notes: '',
-    payments: [],
-  },
-];
-
-/* ---------- State + penyimpanan lokal ---------- */
-const STORAGE_KEY = 'rumahjok.admin.v2';
-const clone = (x) => JSON.parse(JSON.stringify(x));
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const d = JSON.parse(raw);
-    if (!d || !Array.isArray(d.customers) || !Array.isArray(d.invoices)) return null;
-    return d;
-  } catch (err) {
-    console.warn('Data lokal tidak terbaca, memakai data demo:', err);
-    return null;
-  }
-}
-const stored = loadState();
-let customers = stored ? stored.customers : clone(SEED_CUSTOMERS);
-let invoices = (stored ? stored.invoices : clone(SEED_INVOICES)).map((i) => ({
-  ...i,
-  payments: i.payments || [],
-  items: i.items || [],
-  collections: i.collections || [],
-}));
-let nextCustomerId = (stored && stored.nextCustomerId) || Math.max(0, ...customers.map((c) => Number(c.id) || 0)) + 1;
-let nextInvoiceId = (stored && stored.nextInvoiceId) || Math.max(0, ...invoices.map((i) => Number(i.id) || 0)) + 1;
+/* Menyimpan data yang sedang dibuka. Isinya selalu disinkronkan dengan
+   Supabase setelah setiap perubahan, jadi tampilan tetap responsif. */
+let customers = [];
+let invoices = [];
 let currentInvoiceId = null,
   editingInvoiceId = null,
   editingCustomerId = null;
+let currentUser = null;
 
-/* ---------- Akun & sesi ---------- */
-const AUTH_KEY = 'rumahjok.auth.v1';
-const SESSION_WRITE = 'rumahjok.session.write'; // sesi sementara, hilang saat peramban ditutup
-const SESSION_KEEP = 'rumahjok.session.keep'; // sesi bila "Ingat saya" dicentang
-const DEFAULT_AUTH = { u: 'admin', n: 'Administrator', salt: '', hash: '', defaultPass: true };
-let auth = null;
+/* ---------- 2. Akun & sesi ---------- */
 
-function b64(bytes) {
-  return btoa(String.fromCharCode.apply(null, bytes));
+/* Mengambil nama tampilan dari email: admin@rumahjok.id -> "Admin" */
+function displayNameFromEmail(email) {
+  const local = String(email || '').split('@')[0] || 'Pengguna';
+  return local
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
 }
-function unb64(text) {
-  const bin = atob(text);
-  const out = new Uint8Array(bin.length);
-  for (let n = 0; n < bin.length; n++) out[n] = bin.charCodeAt(n);
-  return out;
-}
-function randomSalt() {
-  const s = new Uint8Array(16);
-  crypto.getRandomValues(s);
-  return b64(s);
-}
-async function hashPass(pass, salt) {
-  if (crypto && crypto.subtle && crypto.subtle.importKey) {
-    try {
-      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
-      const bits = await crypto.subtle.deriveBits(
-        { name: 'PBKDF2', salt: unb64(salt), iterations: 120000, hash: 'SHA-256' },
-        key,
-        256
-      );
-      return 'pbkdf2$' + b64(new Uint8Array(bits));
-    } catch (err) {
-      console.warn('PBKDF2 tidak tersedia, memakai cadangan:', err);
-    }
-  }
-  let h = 5381;
-  const mix = salt + '|' + pass;
-  for (let n = 0; n < mix.length; n++) h = ((h << 5) + h + mix.charCodeAt(n)) | 0;
-  let h2 = 52711;
-  for (let n = mix.length - 1; n >= 0; n--) h2 = ((h2 << 5) + h2 + mix.charCodeAt(n)) | 0;
-  return 'fallback$' + (h >>> 0).toString(16) + (h2 >>> 0).toString(16);
-}
-function loadAuth() {
-  try {
-    const raw = localStorage.getItem(AUTH_KEY);
-    if (raw) {
-      const d = JSON.parse(raw);
-      if (d && d.u && d.hash && d.salt) return d;
-    }
-  } catch (err) {
-    console.warn('Data akun tidak terbaca:', err);
-  }
-  return null;
-}
-function saveAuth() {
-  try {
-    localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
-  } catch (err) {
-    console.warn('Gagal menyimpan akun:', err);
-  }
-}
-function sessionToken() {
-  try {
-    return localStorage.getItem(SESSION_KEEP) || sessionStorage.getItem(SESSION_WRITE) || '';
-  } catch (err) {
-    return '';
-  }
-}
-function startSession(remember) {
-  const token = { u: auth.u, t: Date.now(), r: !!remember };
-  try {
-    if (remember) {
-      localStorage.setItem(SESSION_KEEP, JSON.stringify(token));
-      sessionStorage.removeItem(SESSION_WRITE);
-    } else {
-      sessionStorage.setItem(SESSION_WRITE, JSON.stringify(token));
-      localStorage.removeItem(SESSION_KEEP);
-    }
-  } catch (err) {
-    console.warn('Gagal menyimpan sesi:', err);
-  }
-}
-function clearSession() {
-  try {
-    localStorage.removeItem(SESSION_KEEP);
-    sessionStorage.removeItem(SESSION_WRITE);
-  } catch (err) {}
-}
-function sessionValid() {
-  const raw = sessionToken();
-  if (!raw) return false;
-  try {
-    const t = JSON.parse(raw);
-    return !!(t && t.u && t.u === auth.u);
-  } catch (err) {
-    return false;
-  }
-}
+
 function renderAccount() {
-  sideUserName.textContent = auth.n || auth.u;
-  sideAvatar.textContent = (auth.n || auth.u || 'A').trim().charAt(0).toUpperCase();
-  authUserLabel.textContent = auth.u;
+  const email = currentUser ? currentUser.email : '';
+  sideUserName.textContent = email ? displayNameFromEmail(email) : 'Administrator';
+  sideAvatar.textContent = (email || 'A').trim().charAt(0).toUpperCase();
+  authUserLabel.textContent = email || '-';
 }
+
 function showGate() {
-  clearSession();
   document.body.classList.add('locked');
   loginPass.value = '';
   loginError.classList.add('hidden');
   loginError.classList.remove('flex');
   loginSubmit.disabled = false;
   loginSubmit.textContent = 'Masuk';
-  setTimeout(() => {
-    (auth.defaultPass ? loginPass : loginUser).focus();
-  }, 120);
+  setTimeout(() => loginUser.focus(), 120);
 }
-function hideGate() {
+
+async function hideGate() {
   document.body.classList.remove('locked');
   closeAllModals();
   navigate('dashboard');
   renderAccount();
-  renderAll();
+  await loadData();
 }
+
 function loginFail(msg) {
   loginError.innerHTML =
     '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="mt-0.5 h-4 w-4 shrink-0"><circle cx="10" cy="10" r="7"/><path d="M10 6.5v4.2M10 13.3h.01"/></svg><span>' +
@@ -269,75 +75,140 @@ function loginFail(msg) {
   loginError.classList.remove('hidden');
   loginError.classList.add('flex');
 }
-async function initAuth() {
-  auth = loadAuth();
-  if (!auth) {
-    auth = { ...DEFAULT_AUTH, salt: randomSalt() };
-    auth.hash = await hashPass('admin123', auth.salt);
-    saveAuth();
+
+function loginOk(msg) {
+  loginError.innerHTML =
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="mt-0.5 h-4 w-4 shrink-0"><circle cx="10" cy="10" r="7"/><path d="M7 10.3l2 2 4-4.2"/></svg><span>' +
+    esc(msg) +
+    '</span>';
+  loginError.className =
+    'flex items-start gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800';
+}
+
+/* Menampilkan panduan bila config.js belum diisi */
+function showSetupNotice() {
+  document.body.classList.add('locked');
+  authGate.style.display = 'block';
+  const box = document.getElementById('setupNotice');
+  if (box) box.classList.remove('hidden');
+  loginForm.classList.add('hidden');
+  const forgot = document.getElementById('forgotWrap');
+  if (forgot) forgot.classList.add('hidden');
+  setConnBadge(false);
+}
+
+/* Penanda status koneksi pada layar masuk */
+function setConnBadge(ok) {
+  const badge = document.getElementById('connBadge');
+  const dot = document.getElementById('connDot');
+  const text = document.getElementById('connText');
+  if (!badge || !dot || !text) return;
+  badge.className = ok
+    ? 'inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700'
+    : 'inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-800';
+  dot.className = 'h-1.5 w-1.5 rounded-full ' + (ok ? 'bg-emerald-500' : 'bg-amber-500');
+  text.textContent = ok ? 'Terhubung ke Supabase' : 'Supabase belum dikonfigurasi';
+}
+
+/* Mengambil seluruh data milik pengguna dari Supabase */
+async function loadData() {
+  if (!RJ.configured) return;
+  try {
+    const data = await RJ.loadAll();
+    customers = data.customers;
+    invoices = data.invoices;
+    renderAll();
+  } catch (err) {
+    toast('Gagal memuat data: ' + err.message);
   }
-  renderAccount();
-  if (sessionValid()) {
-    hideGate();
+}
+
+async function initAuth() {
+  if (!RJ.configured) {
+    showSetupNotice();
+    return;
+  }
+  setConnBadge(true);
+  let user = null;
+  try {
+    user = await RJ.auth.getUser();
+  } catch (err) {
+    console.warn('Gagal memeriksa sesi:', err);
+  }
+  if (user) {
+    currentUser = user;
+    await hideGate();
   } else {
     showGate();
   }
 }
+
 loginForm.onsubmit = async (e) => {
   e.preventDefault();
-  const u = loginUser.value.trim().toLowerCase(),
-    p = loginPass.value;
+  const email = loginUser.value.trim();
+  const password = loginPass.value;
   loginSubmit.disabled = true;
   loginSubmit.textContent = 'Memeriksa...';
   loginError.classList.add('hidden');
   loginError.classList.remove('flex');
-  const h = await hashPass(p, auth.salt);
-  loginSubmit.disabled = false;
-  loginSubmit.textContent = 'Masuk';
-  if (u !== String(auth.u).toLowerCase() || h !== auth.hash) {
-    loginFail('Nama pengguna atau kata sandi salah.');
+  try {
+    currentUser = await RJ.auth.signIn(email, password);
+    loginPass.value = '';
+    await hideGate();
+    toast('Selamat datang, ' + displayNameFromEmail(currentUser.email) + '.');
+  } catch (err) {
+    loginFail(err.message || 'Gagal masuk. Periksa email dan kata sandi.');
     loginPass.value = '';
     loginPass.focus();
-    return;
+  } finally {
+    loginSubmit.disabled = false;
+    loginSubmit.textContent = 'Masuk';
   }
-  startSession(loginRemember.checked);
-  loginPass.value = '';
-  loginRemember.checked = false;
-  hideGate();
-  toast('Selamat datang, ' + (auth.n || auth.u) + '.');
 };
-fillDefaultBtn.onclick = () => {
-  loginUser.value = auth.u || 'admin';
-  loginPass.value = 'admin123';
-  loginError.classList.add('hidden');
-  loginError.classList.remove('flex');
-  loginSubmit.focus();
-};
+
 togglePass.onclick = () => {
   const on = loginPass.type === 'password';
   loginPass.type = on ? 'text' : 'password';
   togglePass.textContent = on ? 'Tutup' : 'Lihat';
   loginPass.focus();
 };
+
 forgotBtn.onclick = () => forgotBox.classList.toggle('hidden');
-resetAuthBtn.onclick = async () => {
-  if (!confirm('Kembalikan akun login ke admin / admin123? Data pelanggan dan invoice tidak dihapus.')) return;
-  const salt = randomSalt();
-  const hash = await hashPass('admin123', salt);
-  auth = { ...DEFAULT_AUTH, salt, hash, defaultPass: true };
-  saveAuth();
-  clearSession();
-  renderAccount();
-  loginUser.value = 'admin';
-  loginPass.value = '';
-  forgotBox.classList.add('hidden');
-  loginFail('Akun dikembalikan. Silakan masuk dengan admin / admin123.');
+
+forgotSendBtn.onclick = async () => {
+  const email = forgotEmail.value.trim() || loginUser.value.trim();
+  if (!email) {
+    loginFail('Isi email terlebih dahulu.');
+    return;
+  }
+  forgotSendBtn.disabled = true;
+  forgotSendBtn.textContent = 'Mengirim...';
+  try {
+    await RJ.auth.resetPassword(email);
+    loginOk('Tautan reset dikirim ke ' + email + '. Periksa kotak masuk Anda.');
+  } catch (err) {
+    loginFail(err.message || 'Gagal mengirim tautan reset.');
+  } finally {
+    forgotSendBtn.disabled = false;
+    forgotSendBtn.textContent = 'Kirim tautan reset';
+  }
 };
-logoutBtn.onclick = () => {
+
+logoutBtn.onclick = async () => {
   if (!confirm('Keluar dari panel admin?')) return;
+  try {
+    await RJ.auth.signOut();
+  } catch (err) {
+    console.warn('Gagal keluar:', err);
+  }
+  currentUser = null;
+  customers = [];
+  invoices = [];
+  currentInvoiceId = null;
   showGate();
   toast('Anda telah keluar.');
 };
+
 passForm.onsubmit = async (e) => {
   e.preventDefault();
   const show = (ok, text) => {
@@ -345,36 +216,41 @@ passForm.onsubmit = async (e) => {
     passMsg.className =
       'rounded-xl px-4 py-3 text-sm ' + (ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700');
   };
-  const cur = await hashPass(curPass.value, auth.salt);
-  if (cur !== auth.hash || String(newPass.value).length < 6 || newPass.value !== newPass2.value) {
-    const why =
-      cur !== auth.hash ? 'Kata sandi sekarang salah.' : 'Kata sandi baru minimal 6 karakter dan harus sama dua kali.';
-    show(false, why);
+  if (String(newPass.value).length < 6 || newPass.value !== newPass2.value) {
+    show(false, 'Kata sandi baru minimal 6 karakter dan harus sama dua kali.');
     return;
   }
-  auth.salt = randomSalt();
-  auth.hash = await hashPass(newPass.value, auth.salt);
-  auth.defaultPass = false;
-  saveAuth();
-  e.target.reset();
-  show(true, 'Kata sandi diperbarui. Gunakan kata sandi baru saat masuk berikutnya.');
+  /* Kata sandi sekarang diverifikasi di server lewat proses masuk ulang,
+     karena aplikasi tidak lagi menyimpan sidik jari kata sandi. */
+  const email = currentUser ? currentUser.email : '';
+  try {
+    await RJ.auth.signIn(email, curPass.value);
+  } catch (err) {
+    show(false, 'Kata sandi sekarang salah.');
+    return;
+  }
+  try {
+    await RJ.auth.updatePassword(newPass.value);
+    e.target.reset();
+    show(true, 'Kata sandi diperbarui. Gunakan kata sandi baru saat masuk berikutnya.');
+  } catch (err) {
+    show(false, err.message || 'Gagal memperbarui kata sandi.');
+  }
 };
 
-/* ---------- 4. Utilitas ---------- */
-function save() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ customers, invoices, nextCustomerId, nextInvoiceId }));
-  } catch (err) {
-    console.warn('Gagal menyimpan ke localStorage:', err);
-    toast('Penyimpanan lokal penuh - perubahan tidak tersimpan.');
-  }
-}
+/* ---------- 3. Utilitas ---------- */
+
+/* Tidak ada lagi penyimpanan lokal. Fungsi ini disimpan supaya seluruh
+   pemanggil lama tetap aman; data sudah langsung tersimpan ke Supabase
+   oleh masing-masing aksi. */
+function save() {}
 
 const rupiah = (n) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0);
-const customer = (id) => customers.find((x) => Number(x.id) === Number(id));
+const customer = (id) => customers.find((x) => x.id === id);
+
 const current = () => invoices.find((x) => x.id === currentInvoiceId);
-const countInvoices = (id) => invoices.filter((i) => Number(i.customerId) === Number(id)).length;
+const countInvoices = (id) => invoices.filter((i) => i.customerId === id).length;
 const esc = (s) =>
   String(s == null ? '' : s).replace(
     /[&<>"']/g,
@@ -415,7 +291,8 @@ function syncStatus(i) {
 }
 function nextNumber(date) {
   const pre =
-    'RJP-' +
+    RJ.invoicePrefix +
+    '-' +
     String(date || '')
       .replace(/\D/g, '')
       .slice(2, 8) +
@@ -595,7 +472,7 @@ function renderDashCollect() {
         .map((i) => {
           const c = customer(i.customerId),
             a = AGING(i);
-          return `<button onclick="openDetail(${i.id})" class="flex w-full items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3 text-left transition hover:border-slate-200 hover:bg-slate-50">
+          return `<button onclick="openDetail('${i.id}')" class="flex w-full items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3 text-left transition hover:border-slate-200 hover:bg-slate-50">
     <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-xs font-bold text-slate-500 ring-1 ring-slate-200">${ageDays(i)}</span>
     <span class="min-w-0 flex-1">
       <span class="block truncate text-sm font-semibold text-slate-800">${esc(c ? c.name : '-')}</span>
@@ -615,7 +492,7 @@ function renderDashCollect() {
 function renderGreeting() {
   const h = new Date().getHours();
   const sapa = h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 19 ? 'Selamat sore' : 'Selamat malam';
-  const nama = (auth && (auth.n || auth.u)) || 'Administrator';
+  const nama = currentUser ? displayNameFromEmail(currentUser.email) : 'Administrator';
   dashGreeting.textContent = `${sapa}, ${nama}.`;
   dashDate.textContent = new Date().toLocaleDateString('id-ID', {
     weekday: 'long',
@@ -626,11 +503,7 @@ function renderGreeting() {
 }
 
 function renderStorageBadge() {
-  let kb = '0.0';
-  try {
-    kb = ((localStorage.getItem(STORAGE_KEY) || '').length / 1024).toFixed(1);
-  } catch (err) {}
-  storageBadge.textContent = `${customers.length} pelanggan / ${invoices.length} invoice / ${kb} KB`;
+  storageBadge.textContent = `${customers.length} pelanggan / ${invoices.length} invoice / tersimpan di Supabase`;
 }
 
 function renderCollections() {
@@ -660,7 +533,7 @@ function renderCollections() {
             a = AGING(i),
             l = lastCollection(i),
             pr = openPromise(i);
-          return `<tr class="align-top hover:bg-slate-50"><td data-l="Invoice" class="px-5 py-4"><button onclick="openDetail(${i.id})" class="font-medium text-indigo-600 hover:underline">${esc(i.number)}</button><div class="mt-1">${badge(i.status)}</div></td><td data-l="Pelanggan" class="px-5 py-4">${esc(c ? c.name : '-')}<div class="text-xs text-slate-400">${esc(c ? c.phone : '-')}</div></td><td data-l="Objek" class="px-5 py-4 text-slate-500">${esc(i.objectType)}${i.objectName ? ' - ' + esc(i.objectName) : ''}</td><td data-l="Sisa" class="px-5 py-4 text-right"><div class="font-semibold">${rupiah(Math.max(0, i.total - i.paid))}</div><div class="text-xs text-slate-400">dari ${rupiah(i.total)}</div></td><td data-l="Umur" class="px-5 py-4"><span class="rounded-full px-2.5 py-1 text-[11px] font-semibold ${a.bg}">${a.label}</span>${pr ? `<div class="mt-2 text-xs font-semibold text-emerald-700">Janji bayar ${new Date(pr + 'T00:00:00').toLocaleDateString('id-ID')}</div>` : ''}</td><td data-l="Terakhir ditagih" class="px-5 py-4 text-xs">${l ? `<div class="font-medium text-slate-700">${new Date(l.date + 'T00:00:00').toLocaleDateString('id-ID')}</div><div class="text-slate-400">${esc(label(CONTACT_LABEL, l.method))} - ${esc(label(RESULT_LABEL, l.result))}</div>` : '<span class="text-slate-400">Belum pernah</span>'}</td><td class="px-5 py-4"><div class="flex justify-end gap-2"><button onclick="openCollectModal(${i.id})" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">Tagih</button><button onclick="openDetail(${i.id})" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Buka</button></div></td></tr>`;
+          return `<tr class="align-top hover:bg-slate-50"><td data-l="Invoice" class="px-5 py-4"><button onclick="openDetail('${i.id}')" class="font-medium text-indigo-600 hover:underline">${esc(i.number)}</button><div class="mt-1">${badge(i.status)}</div></td><td data-l="Pelanggan" class="px-5 py-4">${esc(c ? c.name : '-')}<div class="text-xs text-slate-400">${esc(c ? c.phone : '-')}</div></td><td data-l="Objek" class="px-5 py-4 text-slate-500">${esc(i.objectType)}${i.objectName ? ' - ' + esc(i.objectName) : ''}</td><td data-l="Sisa" class="px-5 py-4 text-right"><div class="font-semibold">${rupiah(Math.max(0, i.total - i.paid))}</div><div class="text-xs text-slate-400">dari ${rupiah(i.total)}</div></td><td data-l="Umur" class="px-5 py-4"><span class="rounded-full px-2.5 py-1 text-[11px] font-semibold ${a.bg}">${a.label}</span>${pr ? `<div class="mt-2 text-xs font-semibold text-emerald-700">Janji bayar ${new Date(pr + 'T00:00:00').toLocaleDateString('id-ID')}</div>` : ''}</td><td data-l="Terakhir ditagih" class="px-5 py-4 text-xs">${l ? `<div class="font-medium text-slate-700">${new Date(l.date + 'T00:00:00').toLocaleDateString('id-ID')}</div><div class="text-slate-400">${esc(label(CONTACT_LABEL, l.method))} - ${esc(label(RESULT_LABEL, l.result))}</div>` : '<span class="text-slate-400">Belum pernah</span>'}</td><td class="px-5 py-4"><div class="flex justify-end gap-2"><button onclick="openCollectModal('${i.id}')" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">Tagih</button><button onclick="openDetail('${i.id}')" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Buka</button></div></td></tr>`;
         })
         .join('')
     : `<tr><td colspan="7" class="px-5 py-10 text-center text-sm text-slate-400">Tidak ada tagihan yang cocok. Semua bersih.</td></tr>`;
@@ -686,7 +559,7 @@ function renderRecent() {
     ? rows
         .map(
           (i) =>
-            `<tr class="cursor-pointer hover:bg-slate-50" onclick="openDetail(${i.id})"><td data-l="Invoice">${esc(i.number)}</td><td data-l="Pelanggan">${esc(customer(i.customerId) ? customer(i.customerId).name : '-')}</td><td data-l="Total" class="font-semibold">${rupiah(i.total)}</td><td data-l="Status">${badge(i.status)}</td></tr>`
+            `<tr class="cursor-pointer hover:bg-slate-50" onclick="openDetail('${i.id}')"><td data-l="Invoice">${esc(i.number)}</td><td data-l="Pelanggan">${esc(customer(i.customerId) ? customer(i.customerId).name : '-')}</td><td data-l="Total" class="font-semibold">${rupiah(i.total)}</td><td data-l="Status">${badge(i.status)}</td></tr>`
         )
         .join('')
     : `<tr><td colspan="4" class="px-5 py-8 text-center text-sm text-slate-400">Belum ada invoice.</td></tr>`;
@@ -700,7 +573,7 @@ function renderCustomers() {
     ? rows
         .map(
           (c) =>
-            `<tr><td data-l="Nama" class="px-5 py-4 font-medium">${esc(c.name)}</td><td data-l="Telepon" class="px-5 py-4">${esc(c.phone)}</td><td data-l="Alamat" class="px-5 py-4 text-slate-500">${esc(c.address || '-')}</td><td data-l="Invoice" class="px-5 py-4">${countInvoices(c.id)}</td><td class="px-5 py-4"><div class="flex justify-end gap-2"><button onclick="editCustomer(${c.id})" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Edit</button><button onclick="deleteCustomer(${c.id})" class="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">Hapus</button></div></td></tr>`
+            `<tr><td data-l="Nama" class="px-5 py-4 font-medium">${esc(c.name)}</td><td data-l="Telepon" class="px-5 py-4">${esc(c.phone)}</td><td data-l="Alamat" class="px-5 py-4 text-slate-500">${esc(c.address || '-')}</td><td data-l="Invoice" class="px-5 py-4">${countInvoices(c.id)}</td><td class="px-5 py-4"><div class="flex justify-end gap-2"><button onclick="editCustomer('${c.id}')" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Edit</button><button onclick="deleteCustomer('${c.id}')" class="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">Hapus</button></div></td></tr>`
         )
         .join('')
     : `<tr><td colspan="5" class="px-5 py-8 text-center text-sm text-slate-400">Tidak ada pelanggan yang cocok.</td></tr>`;
@@ -718,7 +591,7 @@ function renderInvoices() {
     ? rows
         .map(
           (i) =>
-            `<tr class="hover:bg-slate-50"><td data-l="Invoice" class="px-5 py-4 font-medium">${esc(i.number)}</td><td data-l="Pelanggan" class="px-5 py-4">${esc(customer(i.customerId) ? customer(i.customerId).name : '-')}</td><td data-l="Objek" class="px-5 py-4 text-slate-500">${esc(i.objectType)} - ${esc(i.objectName)}</td><td data-l="Total" class="px-5 py-4 font-semibold">${rupiah(i.total)}</td><td data-l="Status" class="px-5 py-4">${badge(i.status)}</td><td class="px-5 py-4"><div class="flex justify-end gap-2"><button onclick="openDetail(${i.id})" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Buka</button><button onclick="editInvoice(${i.id})" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Edit</button><button onclick="deleteInvoice(${i.id})" class="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">Hapus</button></div></td></tr>`
+            `<tr class="hover:bg-slate-50"><td data-l="Invoice" class="px-5 py-4 font-medium">${esc(i.number)}</td><td data-l="Pelanggan" class="px-5 py-4">${esc(customer(i.customerId) ? customer(i.customerId).name : '-')}</td><td data-l="Objek" class="px-5 py-4 text-slate-500">${esc(i.objectType)} - ${esc(i.objectName)}</td><td data-l="Total" class="px-5 py-4 font-semibold">${rupiah(i.total)}</td><td data-l="Status" class="px-5 py-4">${badge(i.status)}</td><td class="px-5 py-4"><div class="flex justify-end gap-2"><button onclick="openDetail('${i.id}')" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Buka</button><button onclick="editInvoice('${i.id}')" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Edit</button><button onclick="deleteInvoice('${i.id}')" class="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">Hapus</button></div></td></tr>`
         )
         .join('')
     : `<tr><td colspan="6" class="px-5 py-8 text-center text-sm text-slate-400">Tidak ada invoice yang cocok.</td></tr>`;
@@ -776,18 +649,20 @@ function openDetail(id) {
     : `<div class="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-400">Belum ada pembayaran.</div>`;
   renderCollectSummary(i);
 }
-function deletePayment(idx) {
+async function deletePayment(idx) {
   const i = current();
   if (!i) return;
   const p = i.payments[idx];
   if (!p) return;
   if (!confirm(`Hapus pembayaran ${rupiah(p.amount)}?`)) return;
-  i.payments.splice(idx, 1);
-  i.paid = Math.max(0, i.paid - p.amount);
-  i.status = syncStatus(i);
-  save();
+  try {
+    await RJ.deletePayment(p.id);
+  } catch (err) {
+    toast('Gagal menghapus pembayaran: ' + err.message);
+    return;
+  }
+  await loadData();
   openDetail(i.id);
-  renderAll();
   toast('Pembayaran dihapus.');
 }
 function openModal(id) {
@@ -846,7 +721,7 @@ document.getElementById('backInvoices').onclick = () => navigate('invoices');
 /* ---------- 7. Pelanggan ---------- */
 addCustomer.onclick = () => openCustomerModal();
 function openCustomerModal(id) {
-  editingCustomerId = id == null ? null : Number(id);
+  editingCustomerId = id == null ? null : id;
   const c = editingCustomerId == null ? null : customer(editingCustomerId);
   if (editingCustomerId != null && !c) {
     toast('Pelanggan tidak ditemukan.');
@@ -864,24 +739,29 @@ function openCustomerModal(id) {
 function editCustomer(id) {
   openCustomerModal(id);
 }
-function deleteCustomer(id) {
+async function deleteCustomer(id) {
   const c = customer(id);
   if (!c) return;
   const n = countInvoices(id);
   if (n && !confirm(`${c.name} memiliki ${n} invoice. Hapus pelanggan beserta seluruh invoice-nya?`)) return;
   if (!n && !confirm(`Hapus pelanggan ${c.name}?`)) return;
-  const removed = invoices.filter((i) => Number(i.customerId) === Number(id)).map((i) => i.id);
-  invoices = invoices.filter((i) => Number(i.customerId) !== Number(id));
+  try {
+    await RJ.deleteCustomer(id);
+  } catch (err) {
+    toast('Gagal menghapus pelanggan: ' + err.message);
+    return;
+  }
+  const removed = invoices.filter((i) => i.customerId === id).map((i) => i.id);
+  invoices = invoices.filter((i) => i.customerId !== id);
   customers = customers.filter((x) => x.id !== id);
   if (removed.indexOf(currentInvoiceId) !== -1) {
     currentInvoiceId = null;
     if (document.getElementById('page-invoice-detail').classList.contains('active')) navigate('invoices');
   }
-  save();
-  renderAll();
+  await loadData();
   toast('Pelanggan dihapus.');
 }
-customerForm.onsubmit = (e) => {
+customerForm.onsubmit = async (e) => {
   e.preventDefault();
   const name = newName.value.trim(),
     phone = newPhone.value.trim(),
@@ -890,26 +770,25 @@ customerForm.onsubmit = (e) => {
     toast('Nama dan nomor telepon wajib diisi.');
     return;
   }
-  if (editingCustomerId == null) {
-    customers.push({ id: nextCustomerId++, name, phone, address });
-  } else {
-    const c = customer(editingCustomerId);
-    if (!c) {
-      toast('Pelanggan tidak ditemukan.');
-      closeModal('customerModal');
-      editingCustomerId = null;
-      return;
-    }
-    c.name = name;
-    c.phone = phone;
-    c.address = address;
-  }
   const wasEditing = editingCustomerId != null;
+  const target = wasEditing ? customer(editingCustomerId) : null;
+  if (wasEditing && !target) {
+    toast('Pelanggan tidak ditemukan.');
+    closeModal('customerModal');
+    editingCustomerId = null;
+    return;
+  }
+  const payload = { id: wasEditing ? target.id : RJ.uid(), name, phone, address };
+  try {
+    await RJ.saveCustomer(payload);
+  } catch (err) {
+    toast('Gagal menyimpan pelanggan: ' + err.message);
+    return;
+  }
   closeModal('customerModal');
   e.target.reset();
   editingCustomerId = null;
-  save();
-  renderAll();
+  await loadData();
   if (currentInvoiceId) {
     const i = current();
     if (i && !customer(i.customerId)) {
@@ -983,23 +862,27 @@ function editInvoice(id) {
   previewCreate();
   openModal('invoiceModal');
 }
-function deleteInvoice(id) {
+async function deleteInvoice(id) {
   const i = invoices.find((x) => x.id === id);
   if (!i) return;
   if (!confirm(`Hapus invoice ${i.number}? Tindakan ini tidak dapat dibatalkan.`)) return;
-  invoices = invoices.filter((x) => x.id !== id);
+  try {
+    await RJ.deleteInvoice(id);
+  } catch (err) {
+    toast('Gagal menghapus invoice: ' + err.message);
+    return;
+  }
   if (currentInvoiceId === id) {
     currentInvoiceId = null;
     navigate('invoices');
   }
-  save();
-  renderAll();
+  await loadData();
   toast('Invoice dihapus.');
 }
 addInvoice.onclick = newInvoiceModal;
 quickInvoice.onclick = newInvoiceModal;
 
-invoiceForm.onsubmit = (e) => {
+invoiceForm.onsubmit = async (e) => {
   e.preventDefault();
   const its = [...document.querySelectorAll('#items>div')]
     .map((r) => ({
@@ -1022,29 +905,9 @@ invoiceForm.onsubmit = (e) => {
   if (editingInvoiceId != null) {
     const i = invoices.find((x) => x.id === editingInvoiceId);
     if (!i) return;
-    i.number = nextNumberEdit(i, d);
-    i.customerId = +iCustomer.value;
-    i.date = d;
-    i.objectType = iObjectType.value.trim();
-    i.objectName = iObjectName.value.trim();
-    i.description = iDescription.value.trim();
-    i.items = its;
-    i.discount = disc;
-    i.total = Math.max(0, sub - disc);
-    i.status = syncStatus(i);
-    save();
-    closeModal('invoiceModal');
-    editingInvoiceId = null;
-    renderAll();
-    openDetail(i.id);
-    toast('Perubahan invoice disimpan.');
-    return;
-  }
-  const id = nextInvoiceId++,
-    inv = {
-      id,
-      number: nextNumber(d),
-      customerId: +iCustomer.value,
+    const updated = Object.assign({}, i, {
+      number: nextNumberEdit(i, d),
+      customerId: iCustomer.value,
       date: d,
       objectType: iObjectType.value.trim(),
       objectName: iObjectName.value.trim(),
@@ -1052,22 +915,54 @@ invoiceForm.onsubmit = (e) => {
       items: its,
       discount: disc,
       total: Math.max(0, sub - disc),
-      paid: 0,
-      status: 'DRAFT',
-      notes: '',
-      payments: [],
-    };
-  invoices.unshift(inv);
-  save();
+    });
+    updated.status = syncStatus(updated);
+    try {
+      await RJ.saveInvoice(updated);
+    } catch (err) {
+      toast('Gagal menyimpan invoice: ' + err.message);
+      return;
+    }
+    closeModal('invoiceModal');
+    editingInvoiceId = null;
+    await loadData();
+    openDetail(updated.id);
+    toast('Perubahan invoice disimpan.');
+    return;
+  }
+  const inv = {
+    id: RJ.uid(),
+    number: nextNumber(d),
+    customerId: iCustomer.value,
+    date: d,
+    objectType: iObjectType.value.trim(),
+    objectName: iObjectName.value.trim(),
+    description: iDescription.value.trim(),
+    items: its,
+    discount: disc,
+    total: Math.max(0, sub - disc),
+    paid: 0,
+    status: 'DRAFT',
+    notes: '',
+    payments: [],
+    collections: [],
+  };
+  try {
+    await RJ.saveInvoice(inv);
+  } catch (err) {
+    toast('Gagal membuat invoice: ' + err.message);
+    return;
+  }
   closeModal('invoiceModal');
-  renderAll();
-  openDetail(id);
+  await loadData();
+  openDetail(inv.id);
   toast('Invoice dibuat.');
   e.target.reset();
 };
 function nextNumberEdit(inv, date) {
   const pre =
-    'RJP-' +
+    RJ.invoicePrefix +
+    '-' +
     String(date || '')
       .replace(/\D/g, '')
       .slice(2, 8) +
@@ -1078,7 +973,7 @@ function nextNumberEdit(inv, date) {
     .map((x) => Number(String(x.number).slice(pre.length)) || 0);
   return pre + String(Math.max(0, ...used) + 1).padStart(3, '0');
 }
-function setStatus(next) {
+async function setStatus(next) {
   const i = current();
   if (!i) return;
   if (next === 'CANCELLED' && !confirm('Batalkan invoice ini? Invoice batal tidak masuk perhitungan outstanding.'))
@@ -1089,10 +984,14 @@ function setStatus(next) {
     !confirm('Tandai invoice ini sebagai lunas meski pembayaran belum penuh? Riwayat pembayaran tidak berubah.')
   )
     return;
-  i.status = next;
-  save();
+  try {
+    await RJ.saveInvoice(Object.assign({}, i, { status: next }));
+  } catch (err) {
+    toast('Gagal mengubah status: ' + err.message);
+    return;
+  }
+  await loadData();
   openDetail(i.id);
-  renderAll();
   toast('Status invoice: ' + label(STATUS_LABEL, next) + '.');
 }
 
@@ -1118,7 +1017,7 @@ function openPayment() {
 }
 detailPaymentBtn.onclick = openPayment;
 sideAddPayment.onclick = openPayment;
-paymentForm.onsubmit = (e) => {
+paymentForm.onsubmit = async (e) => {
   e.preventDefault();
   const i = current();
   if (!i) return;
@@ -1128,22 +1027,30 @@ paymentForm.onsubmit = (e) => {
     toast('Jumlah pembayaran melebihi sisa invoice.');
     return;
   }
-  i.payments.push({ amount, method: paymentMethod.value, date: paymentDate.value, notes: paymentNotes.value });
-  i.paid += amount;
-  i.status = syncStatus(i);
-  save();
+  try {
+    await RJ.savePayment(i.id, {
+      amount,
+      method: paymentMethod.value,
+      date: paymentDate.value,
+      notes: paymentNotes.value,
+      position: i.payments.length,
+    });
+  } catch (err) {
+    toast('Gagal menyimpan pembayaran: ' + err.message);
+    return;
+  }
   closeModal('paymentModal');
+  await loadData();
   openDetail(i.id);
-  renderAll();
   toast('Pembayaran tersimpan.');
 };
 
 function publicInvoiceUrl(i) {
-  return `${location.origin}/invoice/${encodeURIComponent(i.number)}`;
+  return RJ.publicInvoiceUrl(i.publicToken || '');
 }
 function waMessage(i, c) {
   const remaining = Math.max(0, i.total - i.paid);
-  return `Halo ${c.name}, berikut invoice dari Rumah Jok Pontianak.%0A%0AInvoice: ${i.number}%0ATanggal: ${i.date}%0AObjek: ${i.objectType} - ${i.objectName}%0ATotal: ${rupiah(i.total)}%0ASudah dibayar: ${rupiah(i.paid)}%0ASisa: ${rupiah(remaining)}%0AStatus: ${label(STATUS_LABEL, i.status)}%0A%0ALihat invoice: ${publicInvoiceUrl(i)}%0A%0ATerima kasih.`;
+  return `Halo ${c.name}, berikut invoice dari ${RJ.businessName}.%0A%0AInvoice: ${i.number}%0ATanggal: ${i.date}%0AObjek: ${i.objectType} - ${i.objectName}%0ATotal: ${rupiah(i.total)}%0ASudah dibayar: ${rupiah(i.paid)}%0ASisa: ${rupiah(remaining)}%0AStatus: ${label(STATUS_LABEL, i.status)}%0A%0ALihat invoice: ${publicInvoiceUrl(i)}%0A%0ATerima kasih.`;
 }
 function whatsapp() {
   const i = current();
@@ -1343,11 +1250,14 @@ function deleteCollection(idx) {
   const i = current();
   if (!i || !i.collections || !i.collections[idx]) return;
   if (!confirm('Hapus catatan penagihan ini?')) return;
-  i.collections.splice(idx, 1);
-  save();
-  openDetail(i.id);
-  renderAll();
-  toast('Catatan penagihan dihapus.');
+  const target = i.collections[idx];
+  RJ.deleteCollection(target.id)
+    .then(() => loadData())
+    .then(() => {
+      openDetail(i.id);
+      toast('Catatan penagihan dihapus.');
+    })
+    .catch((err) => toast('Gagal menghapus catatan: ' + err.message));
 }
 let collectingInvoiceId = null;
 function openCollectModal(id) {
@@ -1375,21 +1285,30 @@ collectTone.onchange = () => {
   if (i) collectMessage.value = buildCollectMessage(i, collectTone.value);
 };
 function logCollection(i, method, result, note, promiseDate) {
-  i.collections = i.collections || [];
-  i.collections.push({ date: today(), method, result, note, promiseDate: promiseDate || '' });
-  save();
+  /* Disimpan tanpa menunggu supaya modal bisa ditutup lebih dahulu.
+     Aksi pemanggilnya menunggu lewat afterCollect. */
+  return RJ.saveCollection(i.id, {
+    date: today(),
+    method,
+    result,
+    note,
+    promiseDate: promiseDate || '',
+    position: (i.collections || []).length,
+  }).catch((err) => {
+    toast('Gagal menyimpan penagihan: ' + err.message);
+  });
 }
-function afterCollect(i, msg) {
+async function afterCollect(i, msg) {
   closeModal('collectModal');
+  await loadData();
   openDetail(i.id);
-  renderAll();
   toast(msg);
 }
-collectLogBtn.onclick = () => {
+collectLogBtn.onclick = async () => {
   const i = invoices.find((x) => x.id === collectingInvoiceId);
   if (!i) return;
-  logCollection(i, collectMethod.value, collectResult.value, collectNote.value, collectPromise.value);
-  afterCollect(i, 'Penagihan dicatat.');
+  await logCollection(i, collectMethod.value, collectResult.value, collectNote.value, collectPromise.value);
+  await afterCollect(i, 'Penagihan dicatat.');
 };
 collectCopyBtn.onclick = () => {
   const t = collectMessage.value.replace(/%0A/g, '\n');
@@ -1398,17 +1317,23 @@ collectCopyBtn.onclick = () => {
     .then(() => toast('Pesan disalin.'))
     .catch(() => prompt('Salin pesan:', t));
 };
-collectWaBtn.onclick = () => {
+collectWaBtn.onclick = async () => {
   const i = invoices.find((x) => x.id === collectingInvoiceId);
   if (!i) return;
   const c = customer(i.customerId);
-  logCollection(i, collectMethod.value || 'WHATSAPP', collectResult.value, collectNote.value, collectPromise.value);
+  await logCollection(
+    i,
+    collectMethod.value || 'WHATSAPP',
+    collectResult.value,
+    collectNote.value,
+    collectPromise.value
+  );
   if (c && String(c.phone).replace(/[^0-9]/g, '')) {
     const phone = String(c.phone).replace(/[^0-9]/g, '');
     window.open(`https://wa.me/${phone}?text=${collectMessage.value}`, '_blank');
-    afterCollect(i, 'Penagihan dicatat & WhatsApp dibuka.');
+    await afterCollect(i, 'Penagihan dicatat & WhatsApp dibuka.');
   } else {
-    afterCollect(i, 'Nomor telepon pelanggan tidak ada - penagihan tetap dicatat.');
+    await afterCollect(i, 'Nomor telepon pelanggan tidak ada - penagihan tetap dicatat.');
   }
 };
 function copyCollectList() {
@@ -1437,7 +1362,7 @@ sideCollectBtn.onclick = () => openCollectModal(currentInvoiceId);
 statOutstandingCard.onclick = () => navigate('collections');
 
 /* ---------- 12. Aksi lain & inisialisasi ---------- */
-function publishInvoice(id) {
+async function publishInvoice(id) {
   const i = id == null ? current() : invoices.find((x) => x.id === id);
   if (!i) {
     toast('Invoice tidak ditemukan.');
@@ -1447,10 +1372,15 @@ function publishInvoice(id) {
     toast('Invoice sudah berstatus ' + label(STATUS_LABEL, i.status) + '.');
     return;
   }
-  i.status = syncStatus({ ...i, status: 'ISSUED' });
-  save();
+  const next = syncStatus(Object.assign({}, i, { status: 'ISSUED' }));
+  try {
+    await RJ.saveInvoice(Object.assign({}, i, { status: next }));
+  } catch (err) {
+    toast('Gagal menerbitkan invoice: ' + err.message);
+    return;
+  }
+  await loadData();
   if (currentInvoiceId === i.id) openDetail(i.id);
-  renderAll();
   toast('Invoice ' + i.number + ' diterbitkan dan masuk daftar tagihan.');
 }
 detailPublishBtn.onclick = () => publishInvoice(currentInvoiceId);
@@ -1466,21 +1396,6 @@ function hidePaymentModal() {
 detailPdfBtn.onclick = printPdf;
 sidePdf.onclick = printPdf;
 detailCollectBtn.onclick = () => openCollectModal(currentInvoiceId);
-resetDemo.onclick = () => {
-  if (!confirm('Kembalikan semua data ke contoh awal? Perubahan Anda akan hilang.')) return;
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch (err) {}
-  customers = clone(SEED_CUSTOMERS);
-  invoices = clone(SEED_INVOICES);
-  nextCustomerId = 5;
-  nextInvoiceId = 5;
-  currentInvoiceId = null;
-  save();
-  navigate('dashboard');
-  renderAll();
-  toast('Data demo dikembalikan.');
-};
 document.querySelectorAll('[data-close]').forEach((x) => (x.onclick = () => closeModal(x.dataset.close)));
 document.querySelectorAll('.modal').forEach(
   (x) =>
@@ -1489,13 +1404,31 @@ document.querySelectorAll('.modal').forEach(
     })
 );
 window.addEventListener('beforeprint', hidePaymentModal);
-window.addEventListener('storage', (e) => {
-  if (e.key === STORAGE_KEY) location.reload();
-});
 invoiceSearch.oninput = renderInvoices;
 statusFilter.onchange = renderInvoices;
 
-/* Mulai dalam keadaan terkunci sampai sesi diperiksa, supaya data tidak sempat terlihat. */
+/* ---------- Inisialisasi ---------- */
+
+/* Mulai terkunci supaya data tidak sempat terlihat sebelum sesi diperiksa. */
 document.body.classList.add('locked');
 renderAll();
 initAuth();
+
+/* Perbarui tampilan bila sesi berubah di tab lain. */
+RJ.auth.onChange(async (event) => {
+  if (event === 'SIGNED_OUT') {
+    currentUser = null;
+    customers = [];
+    invoices = [];
+    showGate();
+  } else if (event === 'PASSWORD_RECOVERY') {
+    /* Pengguna membuka tautan reset dari email: tampilkan panel ganti kata sandi. */
+    const user = await RJ.auth.getUser();
+    if (user) {
+      currentUser = user;
+      await hideGate();
+      navigate('settings');
+      toast('Silakan isi kata sandi baru pada bagian Keamanan.');
+    }
+  }
+});
