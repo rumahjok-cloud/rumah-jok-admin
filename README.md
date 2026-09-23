@@ -32,9 +32,9 @@ menarik perhatian calon pelanggan, dan diberi `rel="nofollow"`.
 | `config.js`           | URL dan anon key Supabase. **Perlu Anda isi.**            |
 | `db.js`               | Lapisan data: semua komunikasi dengan Supabase.           |
 | `app.js`              | Logika panel admin.                                       |
-| `pratinjau-logo.html` | Halaman bantu untuk melihat logo. Boleh dihapus.          |
-| `supabase/*.sql`      | Skema, pemeriksa, dan penguji database.                   |
-| `.prettierrc.json`    | Aturan format kode.                                       |
+
+| `supabase/*.sql` | Skema, pemeriksa, dan penguji database. |
+| `.prettierrc.json` | Aturan format kode. |
 
 Urutan pemuatan skrip penting: Tailwind → Supabase JS → `config.js` → `db.js` → `app.js`.
 
