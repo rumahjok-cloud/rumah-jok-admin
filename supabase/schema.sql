@@ -2,12 +2,28 @@
 --  Rumah Jok Pontianak — Panel Admin
 --  Skema database Supabase + Row Level Security + invoice publik
 --
---  CARA PAKAI
---  1. Buka proyek Supabase Anda
---  2. Menu "SQL Editor" -> "New query"
---  3. Tempel SELURUH berkas ini, lalu tekan "Run"
+--  ============================ URUTAN PEMASANGAN ============================
+--  Jalankan SELURUH berkas ini SEKALI, dari atas sampai bawah.
+--  Berkas ini berisi 6 bagian yang saling bergantung, jadi urutannya penting:
 --
---  Aman dijalankan berulang (idempoten).
+--     Bagian 1 dari 6 — TABEL              membuat 5 tabel
+--     Bagian 2 dari 6 — updated_at         pemicu stempel waktu
+--     Bagian 3 dari 6 — KEAMANAN           RLS + cabut akses anon
+--     Bagian 4 dari 6 — PERHITUNGAN        paid & status dihitung database
+--     Bagian 5 dari 6 — INVOICE PUBLIK     fungsi untuk tautan pelanggan
+--     Bagian 6 dari 6 — RAPIKAN DATA       selaraskan data yang sudah ada
+--
+--  Cara pakai:
+--    1. Buka proyek Supabase -> SQL Editor -> New query
+--    2. Salin SELURUH isi berkas ini
+--    3. Tekan Run. Hasil normal: "Success. No rows returned"
+--    4. Periksa hasilnya dengan supabase/periksa-pasang.sql
+--
+--  Aman dijalankan berulang (idempoten). Menjalankan ulang tidak menghapus data.
+--
+--  Kalau ada satu bagian yang gagal, seluruh perintah dibatalkan oleh Supabase
+--  (dijalankan sebagai satu transaksi), sehingga tidak akan tertinggal separuh.
+--  ==========================================================================
 --
 --  RANCANGAN KEAMANAN
 --  - Tabel hanya bisa dibaca/ditulis oleh pemiliknya yang sudah login
@@ -27,9 +43,9 @@
 
 create extension if not exists pgcrypto;
 
--- -----------------------------------------------------------------------------
--- 1. TABEL
--- -----------------------------------------------------------------------------
+-- =============================================================================
+--  BAGIAN 1 DARI 6 — TABEL
+-- =============================================================================
 
 create table if not exists public.customers (
   id          text primary key,
@@ -106,9 +122,9 @@ create index if not exists payments_invoice_idx      on public.payments (invoice
 create index if not exists collections_invoice_idx   on public.collections (invoice_id);
 create index if not exists invoices_public_token_idx on public.invoices (public_token);
 
--- -----------------------------------------------------------------------------
--- 2. updated_at
--- -----------------------------------------------------------------------------
+-- =============================================================================
+--  BAGIAN 2 DARI 6 — STEMPEL WAKTU updated_at
+-- =============================================================================
 
 create or replace function public.touch_updated_at()
 returns trigger
@@ -128,9 +144,9 @@ drop trigger if exists invoices_touch on public.invoices;
 create trigger invoices_touch before update on public.invoices
   for each row execute function public.touch_updated_at();
 
--- -----------------------------------------------------------------------------
--- 3. ROW LEVEL SECURITY
--- -----------------------------------------------------------------------------
+-- =============================================================================
+--  BAGIAN 3 DARI 6 — KEAMANAN (Row Level Security)
+-- =============================================================================
 
 alter table public.customers     enable row level security;
 alter table public.invoices      enable row level security;
@@ -202,8 +218,8 @@ revoke all on public.customers, public.invoices, public.invoice_items, public.pa
 -- karena fungsi itu hanya menyetel updated_at dan tidak dapat dipakai untuk
 -- membaca data; mencabutnya hanya menambah risiko pemicu gagal saat update.
 
--- -----------------------------------------------------------------------------
--- 3b. TOTAL DAN STATUS INVOICE DIHITUNG OLEH DATABASE
+-- =============================================================================
+--  BAGIAN 4 DARI 6 — TOTAL DAN STATUS INVOICE DIHITUNG OLEH DATABASE
 --
 -- Ini penting. Tanpa bagian ini, pembayaran tetap tersimpan di tabel payments
 -- tetapi kolom invoices.paid tidak pernah ikut naik, sehingga invoice yang
@@ -292,38 +308,13 @@ create trigger payments_recalc
 revoke all on function public.recalc_invoice_from_payments(text) from public, anon, authenticated;
 revoke all on function public.trg_payments_recalc() from public, anon, authenticated;
 
--- Perbaiki invoice yang sudah ada: kolom paid dan status disamakan kembali
--- dengan jumlah pembayaran yang benar-benar tercatat. Menjalankan ulang skrip
--- ini akan membereskan invoice yang sebelumnya tertinggal.
-update public.invoices i
-   set paid   = coalesce(sub.total, 0),
-       status = case
-                  when i.status in ('DRAFT', 'CANCELLED') then i.status
-                  when coalesce(sub.total, 0) >= i.total then 'PAID'
-                  when coalesce(sub.total, 0) > 0 then 'PARTIAL'
-                  else 'ISSUED'
-                end
-  from (
-    select inv.id as invoice_id, sum(p.amount) as total
-      from public.invoices inv
-      left join public.payments p on p.invoice_id = inv.id
-     group by inv.id
-  ) sub
- where sub.invoice_id = i.id
-   and (i.paid is distinct from coalesce(sub.total, 0)
-        or (i.status not in ('DRAFT', 'CANCELLED')
-            and i.status is distinct from case
-              when coalesce(sub.total, 0) >= i.total then 'PAID'
-              when coalesce(sub.total, 0) > 0 then 'PARTIAL'
-              else 'ISSUED'
-            end));
-
--- -----------------------------------------------------------------------------
--- 4. INVOICE PUBLIK
---    security definer => boleh membaca tabel, tetapi hanya mengembalikan satu
---    baris sesuai token dan hanya kolom yang aman untuk pelanggan.
---    Nomor telepon dan alamat pelanggan tidak pernah ikut dikirim.
--- -----------------------------------------------------------------------------
+-- =============================================================================
+--  BAGIAN 5 DARI 6 — INVOICE PUBLIK
+-- =============================================================================
+--  security definer => boleh membaca tabel, tetapi hanya mengembalikan satu
+--  baris sesuai token dan hanya kolom yang aman untuk pelanggan.
+--  Nomor telepon dan alamat pelanggan tidak pernah ikut dikirim.
+-- =============================================================================
 
 create or replace function public.get_public_invoice(p_token uuid)
 returns jsonb
@@ -362,67 +353,36 @@ $$;
 revoke all on function public.get_public_invoice(uuid) from public;
 grant execute on function public.get_public_invoice(uuid) to anon, authenticated;
 
--- -----------------------------------------------------------------------------
--- 5. Data contoh TIDAK diisi. Panel dimulai kosong.
---    Isi pelanggan dan invoice lewat aplikasi.
--- -----------------------------------------------------------------------------
+-- =============================================================================
+--  BAGIAN 6 DARI 6 — RAPIKAN DATA YANG SUDAH ADA
+-- =============================================================================
+--  Menyelaraskan kolom paid dan status pada invoice yang sudah tersimpan,
+--  supaya cocok dengan jumlah pembayaran yang benar-benar tercatat.
+--  Berguna untuk membereskan invoice yang dibuat sebelum Bagian 4 terpasang.
+--  Tidak mengubah data pelanggan, item, atau pembayaran.
 
--- -----------------------------------------------------------------------------
--- 6. PEMERIKSAAN
---    Jalankan dua kueri di bawah satu per satu di SQL Editor untuk membuktikan
---    bahwa peran anon benar-benar tidak punya akses ke tabel.
--- -----------------------------------------------------------------------------
+update public.invoices i
+   set paid   = coalesce(sub.total, 0),
+       status = case
+                  when i.status in ('DRAFT', 'CANCELLED') then i.status
+                  when coalesce(sub.total, 0) >= i.total then 'PAID'
+                  when coalesce(sub.total, 0) > 0 then 'PARTIAL'
+                  else 'ISSUED'
+                end
+  from (
+    select inv.id as invoice_id, sum(p.amount) as total
+      from public.invoices inv
+      left join public.payments p on p.invoice_id = inv.id
+     group by inv.id
+  ) sub
+ where sub.invoice_id = i.id
+   and (i.paid is distinct from coalesce(sub.total, 0)
+        or (i.status not in ('DRAFT', 'CANCELLED')
+            and i.status is distinct from case
+              when coalesce(sub.total, 0) >= i.total then 'PAID'
+              when coalesce(sub.total, 0) > 0 then 'PARTIAL'
+              else 'ISSUED'
+            end));
 
-/* PEMERIKSAAN A — daftar hak akses peran anon.
-   Hasil yang BENAR: tidak ada baris sama sekali untuk tabel customers,
-   invoices, invoice_items, payments, dan collections.
-   Bila ada baris dengan privilege SELECT/INSERT/UPDATE/DELETE, berarti anon
-   masih bisa membaca/mengubah data dan skema ini belum berjalan sempurna. */
--- select table_name, privilege_type
---   from information_schema.role_table_grants
---  where grantee = 'anon'
---    and table_schema = 'public'
---  order by table_name, privilege_type;
-
-/* PEMERIKSAAN B — benar-benar mencoba membaca sebagai anon.
-   Seluruh bagian ini dijalankan sebagai satu transaksi lalu dibatalkan, jadi
-   tidak mengubah apa pun. Setelah menekan Run, perhatikan tab "Notices" atau
-   "Messages": harus muncul "OK: anon ditolak" untuk setiap tabel.
-   Bila muncul "BAHAYA: anon BISA membaca", jangan pakai aplikasi dulu —
-   kabari saya. */
--- do $cek$
--- declare
---   v_arr jsonb;
---   v_anggota text[] := array['customers', 'invoices', 'invoice_items', 'payments', 'collections'];
---   v_tabel text;
--- begin
---   set local role anon;
---   foreach v_tabel in array v_anggota loop
---     begin
---       execute format('select coalesce(jsonb_agg(t), ''[]''::jsonb) from public.%I t', v_tabel) into v_arr;
---       if jsonb_array_length(v_arr) > 0 then
---         raise notice 'BAHAYA: anon BISA membaca tabel % (% baris terlihat)', v_tabel, jsonb_array_length(v_arr);
---       else
---         raise notice 'PERIKSA: anon dapat menjalankan select pada % tetapi hasilnya kosong', v_tabel;
---       end if;
---     exception when insufficient_privilege then
---       raise notice 'OK: anon ditolak pada tabel %', v_tabel;
---     end;
---   end loop;
---   raise notice 'Pemeriksaan selesai. Yang benar: semua baris berbunyi "OK: anon ditolak".';
--- end
--- $cek$;
-
-/* PEMERIKSAAN C — memastikan tidak ada kebijakan yang membuka akses anon.
-   Hasil yang BENAR: 5 baris, satu untuk setiap tabel, dan setiap baris
-   berisi tepat "customers_own" / "invoices_own" / "invoice_items_own" /
-   "payments_own" / "collections_own" pada kolom policies.
-   Bila jumlah kebijakan lebih dari satu untuk sebuah tabel, ada kebijakan
-   tambahan yang perlu diperiksa. */
--- select tablename, to_jsonb(array_agg(policyname)) as policies
---   from pg_policies
---  where schemaname = 'public'
---  group by tablename
---  order by tablename;
 
 -- Selesai.

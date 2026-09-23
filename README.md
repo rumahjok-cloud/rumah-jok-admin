@@ -14,7 +14,10 @@ sebagai database dan autentikasi.
 | `config.js`           | URL dan anon key Supabase. **Perlu Anda isi.**          |
 | `db.js`               | Lapisan data: semua komunikasi dengan Supabase.         |
 | `app.js`              | Logika panel admin.                                     |
-| `supabase/schema.sql` | Skema tabel, Row Level Security, fungsi invoice publik. |
+| `supabase/schema.sql` | Skema utama: 6 bagian, jalankan sekali dari atas ke bawah. |
+| `supabase/periksa-pasang.sql` | Memastikan keenam bagian benar-benar terpasang. |
+| `supabase/periksa-keamanan.sql` | Menguji apakah peran anon benar-benar ditolak. |
+| `supabase/uji-hitung-ulang.sql` | Menguji 4 skenario perhitungan pembayaran. |
 | `.prettierrc.json`    | Aturan format kode.                                     |
 
 Urutan pemuatan skrip penting: Tailwind → Supabase JS → `config.js` → `db.js` → `app.js`.
@@ -31,8 +34,25 @@ Buat proyek baru di [supabase.com](https://supabase.com). Pilih region terdekat
 Di dashboard Supabase, buka **SQL Editor → New query**, tempel seluruh isi
 `supabase/schema.sql`, lalu tekan **Run**.
 
-Skrip ini membuat tabel, mengaktifkan Row Level Security, dan menambahkan fungsi
-`get_public_invoice` untuk halaman publik. Aman dijalankan berulang.
+Berkas itu berisi 6 bagian yang harus dijalankan bersamaan, dari atas ke bawah:
+
+| Bagian | Isi |
+| --- | --- |
+| 1 dari 6 | Membuat 5 tabel: `customers`, `invoices`, `invoice_items`, `payments`, `collections` |
+| 2 dari 6 | Pemicu stempel waktu `updated_at` |
+| 3 dari 6 | Row Level Security + pencabutan akses anon |
+| 4 dari 6 | Pemicu yang menghitung `paid` dan `status` dari tabel `payments` |
+| 5 dari 6 | Fungsi `get_public_invoice` untuk tautan pelanggan |
+| 6 dari 6 | Menyelaraskan data `paid` dan `status` yang sudah ada |
+
+Hasil normal: **"Success. No rows returned"**. Supabase menjalankan seluruh
+berkas sebagai satu transaksi, jadi kalau ada satu bagian yang gagal, tidak ada
+yang tertinggal separuh — perbaiki dulu lalu jalankan ulang.
+
+Aman dijalankan berulang dan **tidak menghapus data**.
+
+Setelah itu, jalankan `supabase/periksa-pasang.sql` untuk memastikan keenam
+bagian benar-benar terpasang. Semua baris harus berbunyi `ADA`.
 
 ### 3. Isi `config.js`
 
