@@ -13,3 +13,7 @@ desktop.ini
 _tmp*
 _bak/
 _cmp_old/
+
+# Berkas SQL Supabase (skema, pemeriksa, penguji) tidak ikut ke Git.
+# Catatan: hapus baris ini bila ingin skema ikut berversi di repo.
+supabase/
