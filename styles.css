@@ -11,6 +11,31 @@
      6. Gaya cetak / PDF (@media print)
    ========================================================================= */
 
+/* ---------- 0. Merek (logo + nama) ---------- */
+/* Selaras dengan wordmark di landing page: huruf Manrope tebal, rapat, dengan
+   "Jok" berwarna aksen. Dipakai di sidebar, kepala invoice, dan layar masuk.
+   Bobot dan jarak huruf diletakkan di .rj-wordmark (bukan pembungkusnya) supaya
+   tetap sama walaupun dipakai tanpa .rj-brand. */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&display=swap');
+
+.rj-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.rj-wordmark {
+  font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.rj-wordmark .rj-accent {
+  color: #e5242a;
+}
+
 /* ---------- 1. Dasar ---------- */
 * {
   scrollbar-width: thin;

@@ -31,10 +31,12 @@
       class="fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col border-r border-slate-200/80 bg-white"
     >
       <div class="flex h-[76px] items-center gap-3 border-b border-slate-100 px-5">
-        <img src="assets/rumahjok-tanpa-kotak.svg" alt="Rumah Jok" class="h-10 w-auto shrink-0 object-contain" />
-        <div>
-          <div class="font-semibold tracking-tight">Rumah Jok</div>
-          <div class="text-xs text-slate-400">Pontianak · Admin</div>
+        <div class="rj-brand min-w-0">
+          <img src="assets/rumahjok-tanpa-kotak.svg" alt="" class="h-9 w-auto shrink-0 object-contain" />
+          <div class="min-w-0">
+            <div class="rj-wordmark text-slate-900">Rumah<span class="rj-accent">Jok</span></div>
+            <div class="text-xs text-slate-400">Pontianak · Admin</div>
+          </div>
         </div>
         <button id="closeSidebar" class="ml-auto rounded-xl p-2 text-slate-400 hover:bg-slate-100 lg:hidden">✕</button>
       </div>
@@ -1000,10 +1002,19 @@
           <div
             class="pointer-events-none absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl"
           ></div>
-          <div class="relative flex items-center gap-3">
-            <img src="assets/rumahjok.svg" alt="Rumah Jok" class="h-11 w-11 shrink-0 rounded-2xl object-contain" />
+          <div class="relative rj-brand">
+            <!--
+              Di panel gelap ini dipakai logo BERKOTAK (kotak putih bawaan), karena
+              logo tanpa kotak kehilangan 76% bagiannya di latar gelap.
+
+              Ukurannya sengaja 64px, bukan 44px: pada berkas berkotak, gambarnya
+              hanya menempati 57,1% tinggi kotak. Jadi kotak 64px menampilkan gambar
+              setinggi ~36px — sama dengan logo di sidebar. Kalau kotaknya 44px,
+              gambar hanya tampil 25px dan terlihat lebih kecil dari tempat lain.
+            -->
+            <img src="assets/rumahjok.svg" alt="" class="h-16 w-16 shrink-0 object-contain" />
             <div>
-              <div class="font-semibold tracking-tight text-white">Rumah Jok</div>
+              <div class="rj-wordmark text-white">Rumah<span class="rj-accent">Jok</span></div>
               <div class="text-xs text-slate-400">Pontianak · Kalimantan Barat</div>
             </div>
           </div>
@@ -1071,9 +1082,9 @@
         <div class="flex items-center justify-center bg-white px-5 py-10 sm:px-10 lg:bg-slate-50 lg:px-14">
           <div class="w-full max-w-[26rem]">
             <div class="mb-8 flex items-center gap-3 lg:hidden">
-              <img src="assets/rumahjok-tanpa-kotak.svg" alt="Rumah Jok" class="h-11 w-auto shrink-0 object-contain" />
+              <img src="assets/rumahjok-tanpa-kotak.svg" alt="" class="h-10 w-auto shrink-0 object-contain" />
               <div>
-                <div class="font-semibold tracking-tight">Rumah Jok</div>
+                <div class="rj-wordmark text-slate-900">Rumah<span class="rj-accent">Jok</span></div>
                 <div class="text-xs text-slate-500">Pontianak · Admin</div>
               </div>
             </div>

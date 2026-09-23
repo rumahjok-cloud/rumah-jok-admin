@@ -38,6 +38,40 @@ menarik perhatian calon pelanggan, dan diberi `rel="nofollow"`.
 
 Urutan pemuatan skrip penting: Tailwind → Supabase JS → `config.js` → `db.js` → `app.js`.
 
+## Merek (logo + nama)
+
+Nama usaha ditampilkan lewat kelas bersama di `styles.css`, dipakai di sidebar,
+kepala invoice, dan layar masuk, supaya bentuknya sama di semua halaman:
+
+```html
+<div class="rj-brand">
+  <img src="assets/rumahjok-tanpa-kotak.svg" alt="" class="h-9 w-auto object-contain" />
+  <div class="rj-wordmark text-slate-900">Rumah<span class="rj-accent">Jok</span></div>
+</div>
+```
+
+Aturan `.rj-wordmark` di `styles.css` disamakan dengan `.wordmark` di landing
+page: **Manrope 800, 19px, jarak huruf -0.045em**, dan `"Jok"` berwarna
+`#e5242a`. Manrope dimuat lewat `@import` di `styles.css` (sudah diverifikasi
+tidak terblokir Tailwind, karena `@import` ada di dalam berkas luar).
+
+**Ukuran logo berbeda-beda menurut berkasnya — ini disengaja.** Pada logo
+berkotak, gambarnya hanya menempati **57,1%** tinggi kotak, sedangkan pada versi
+tanpa kotak gambarnya mengisi 100%. Jadi kotak yang sama-sama 44px menghasilkan
+gambar yang berbeda tinggi:
+
+| Tempat                | Kotak | Gambar terlihat |
+| --------------------- | ----- | --------------- |
+| Navigasi landing      | 34px  | 34px            |
+| Sidebar               | 36px  | 36px            |
+| Kepala invoice        | 36px  | 36px            |
+| Panel login (gelap)   | 64px  | 37px            |
+| Header login (ponsel) | 40px  | 40px            |
+
+Kalau nanti mengganti jenis logo di suatu tempat, ukuran kotaknya perlu
+disesuaikan: memakai berkas berkotak pada ukuran yang sama akan membuat logo
+tampak sekitar 43% lebih kecil.
+
 ## Logo
 
 Ada dua berkas logo, dan pemakaiannya ditentukan oleh warna latarnya:
