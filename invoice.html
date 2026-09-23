@@ -23,7 +23,7 @@
           <div
             class="mx-auto h-10 w-10 animate-spin rounded-full border-[3px] border-slate-200 border-t-slate-900"
           ></div>
-          <p class="mt-4 text-sm text-slate-500">Memuat invoice...</p>
+          <p class="mt-4 text-sm text-slate-600">Memuat invoice...</p>
         </div>
       </div>
 
@@ -44,7 +44,7 @@
             </svg>
           </div>
           <h1 class="mt-4 text-lg font-semibold tracking-tight">Invoice tidak ditemukan</h1>
-          <p id="notFoundMsg" class="mt-2 text-sm leading-6 text-slate-500">
+          <p id="notFoundMsg" class="mt-2 text-sm leading-6 text-slate-600">
             Tautan mungkin salah ketik atau sudah tidak berlaku. Silakan minta tautan baru kepada kami.
           </p>
         </div>
@@ -56,33 +56,33 @@
           <img src="assets/rumahjok-tanpa-kotak.svg" alt="" class="h-10 w-auto shrink-0 object-contain" />
           <div>
             <div id="brandName" class="rj-wordmark text-slate-900">Rumah<span class="rj-accent">Jok</span></div>
-            <div class="text-xs text-slate-500">Restorasi Sofa · Kursi · Upholstery</div>
+            <div class="text-xs text-slate-600">Restorasi Sofa · Kursi · Upholstery</div>
           </div>
         </div>
 
         <div id="paper" class="invoice-paper rounded-2xl border border-slate-200 p-5 sm:p-9">
           <div class="flex flex-col gap-6 border-b border-slate-200 pb-7 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Ditagihkan kepada</div>
+              <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-500">Ditagihkan kepada</div>
               <div id="pCustomer" class="mt-2 font-semibold"></div>
             </div>
             <div class="sm:text-right">
-              <div class="text-xs font-semibold uppercase tracking-[.15em] text-slate-400">Invoice</div>
+              <div class="text-xs font-semibold uppercase tracking-[.15em] text-slate-500">Invoice</div>
               <div id="pNumber" class="mt-1 text-lg font-bold"></div>
-              <div id="pDate" class="mt-1 text-sm text-slate-500"></div>
+              <div id="pDate" class="mt-1 text-sm text-slate-600"></div>
               <div id="pStatus" class="mt-3"></div>
             </div>
           </div>
 
           <div class="border-b border-slate-200 py-7">
-            <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Objek Pekerjaan</div>
+            <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-500">Objek Pekerjaan</div>
             <div id="pObject" class="mt-2 font-semibold"></div>
-            <div id="pDescription" class="mt-1 text-sm leading-5 text-slate-500"></div>
+            <div id="pDescription" class="mt-1 text-sm leading-5 text-slate-600"></div>
           </div>
 
           <div class="py-7">
             <table class="w-full text-sm">
-              <thead class="border-b border-slate-200 text-left text-xs text-slate-400">
+              <thead class="border-b border-slate-200 text-left text-xs text-slate-500">
                 <tr>
                   <th class="pb-3">Deskripsi</th>
                   <th class="pb-3 text-right">Qty</th>
@@ -94,10 +94,10 @@
             </table>
             <div class="ml-auto mt-7 max-w-sm space-y-3 text-sm">
               <div class="flex justify-between">
-                <span class="text-slate-500">Subtotal</span><span id="pSubtotal"></span>
+                <span class="text-slate-600">Subtotal</span><span id="pSubtotal"></span>
               </div>
               <div class="flex justify-between">
-                <span class="text-slate-500">Diskon</span><span id="pDiscount"></span>
+                <span class="text-slate-600">Diskon</span><span id="pDiscount"></span>
               </div>
               <div class="flex justify-between border-t border-slate-200 pt-3 text-lg font-bold">
                 <span>Total</span><span id="pTotal"></span>
@@ -107,17 +107,17 @@
 
           <div class="grid gap-5 border-t border-slate-200 pt-6 sm:grid-cols-2">
             <div>
-              <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Pembayaran</div>
+              <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-500">Pembayaran</div>
               <div class="mt-2 text-sm text-slate-600">Sudah dibayar: <strong id="pPaid"></strong></div>
               <div class="mt-1 text-sm text-slate-600">Sisa: <strong id="pRemaining"></strong></div>
             </div>
             <div class="sm:text-right">
-              <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Catatan</div>
-              <div id="pNotes" class="mt-2 text-sm leading-5 text-slate-500"></div>
+              <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-500">Catatan</div>
+              <div id="pNotes" class="mt-2 text-sm leading-5 text-slate-600"></div>
             </div>
           </div>
 
-          <div class="mt-8 border-t border-slate-100 pt-5 text-center text-[11px] text-slate-400">
+          <div class="mt-8 border-t border-slate-100 pt-5 text-center text-[11px] text-slate-500">
             Terima kasih telah mempercayakan pekerjaan kepada <span id="brandFooter">Rumah Jok Pontianak</span>.
           </div>
         </div>
@@ -131,7 +131,7 @@
           </button>
         </div>
 
-        <p class="mt-5 text-center text-xs leading-5 text-slate-400">
+        <p class="mt-5 text-center text-xs leading-5 text-slate-500">
           Halaman ini hanya menampilkan invoice yang menjadi tautan Anda. Data pelanggan lain tidak dapat diakses dari
           sini.
         </p>
@@ -250,7 +250,7 @@
                   );
                 })
                 .join('')
-            : '<tr><td colspan="4" class="py-6 text-center text-slate-400">Tidak ada rincian item.</td></tr>';
+            : '<tr><td colspan="4" class="py-6 text-center text-slate-500">Tidak ada rincian item.</td></tr>';
 
           document.getElementById('pSubtotal').textContent = rupiah(subtotal);
           document.getElementById('pDiscount').textContent = rupiah(inv.discount);

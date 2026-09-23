@@ -35,13 +35,13 @@
           <img src="assets/rumahjok-tanpa-kotak.svg" alt="" class="h-9 w-auto shrink-0 object-contain" />
           <div class="min-w-0">
             <div class="rj-wordmark text-slate-900">Rumah<span class="rj-accent">Jok</span></div>
-            <div class="text-xs text-slate-400">Pontianak · Admin</div>
+            <div class="text-xs text-slate-500">Pontianak · Admin</div>
           </div>
         </div>
-        <button id="closeSidebar" class="ml-auto rounded-xl p-2 text-slate-400 hover:bg-slate-100 lg:hidden">✕</button>
+        <button id="closeSidebar" class="ml-auto rounded-xl p-2 text-slate-500 hover:bg-slate-100 lg:hidden">✕</button>
       </div>
       <nav class="flex-1 space-y-1 p-4">
-        <div class="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-400">Workspace</div>
+        <div class="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-500">Workspace</div>
         <button
           data-page="dashboard"
           class="nav-btn nav-active flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium"
@@ -66,7 +66,7 @@
         >
           <span>✉</span>Penagihan
         </button>
-        <div class="mb-3 mt-8 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-400">System</div>
+        <div class="mb-3 mt-8 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-500">System</div>
         <button
           data-page="settings"
           class="nav-btn flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
@@ -84,7 +84,7 @@
           </div>
           <div class="min-w-0 flex-1">
             <div id="sideUserName" class="truncate text-sm font-semibold">Administrator</div>
-            <div class="truncate text-xs text-slate-400">admin@rumahjokpontianak.id</div>
+            <div class="truncate text-xs text-slate-500">admin@rumahjokpontianak.id</div>
           </div>
         </div>
         <button
@@ -103,7 +103,7 @@
           <div class="min-w-0 flex-1">
             <div
               id="pageEyebrow"
-              class="hidden text-[11px] font-semibold uppercase tracking-[.16em] text-slate-400 sm:block"
+              class="hidden text-[11px] font-semibold uppercase tracking-[.16em] text-slate-500 sm:block"
             >
               Overview
             </div>
@@ -117,7 +117,7 @@
           </button>
           <button
             id="searchBtnTop"
-            class="hidden h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 sm:grid"
+            class="hidden h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 sm:grid"
             title="Cari"
           >
             ⌕
@@ -129,9 +129,9 @@
         <section id="page-dashboard" class="page active">
           <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p id="dashGreeting" class="text-sm text-slate-500">Selamat datang kembali.</p>
+              <p id="dashGreeting" class="text-sm text-slate-600">Selamat datang kembali.</p>
               <h2 class="mt-1 text-2xl font-semibold tracking-tight">Ringkasan bisnis</h2>
-              <p id="dashDate" class="mt-1 text-xs text-slate-400"></p>
+              <p id="dashDate" class="mt-1 text-xs text-slate-600"></p>
             </div>
             <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               <button
@@ -170,7 +170,7 @@
           <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
               <div class="flex items-start justify-between">
-                <div class="text-sm text-slate-500">Total Pelanggan</div>
+                <div class="text-sm text-slate-600">Total Pelanggan</div>
                 <span class="grid h-9 w-9 place-items-center rounded-xl bg-sky-50 text-sky-600"
                   ><svg
                     viewBox="0 0 20 20"
@@ -185,11 +185,11 @@
                 ></span>
               </div>
               <div id="statCustomers" class="mt-3 text-3xl font-semibold tracking-tight">0</div>
-              <div class="mt-1.5 text-xs text-slate-400">terdaftar di database</div>
+              <div class="mt-1.5 text-xs text-slate-500">terdaftar di database</div>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
               <div class="flex items-start justify-between">
-                <div class="text-sm text-slate-500">Invoice Bulan Ini</div>
+                <div class="text-sm text-slate-600">Invoice Bulan Ini</div>
                 <span class="grid h-9 w-9 place-items-center rounded-xl bg-indigo-50 text-indigo-600"
                   ><svg
                     viewBox="0 0 20 20"
@@ -204,11 +204,11 @@
                 ></span>
               </div>
               <div id="statInvoices" class="mt-3 text-3xl font-semibold tracking-tight">0</div>
-              <div id="statInvoicesHint" class="mt-1.5 text-xs text-slate-400">diterbitkan bulan ini</div>
+              <div id="statInvoicesHint" class="mt-1.5 text-xs text-slate-500">diterbitkan bulan ini</div>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
               <div class="flex items-start justify-between">
-                <div class="text-sm text-slate-500">Pendapatan</div>
+                <div class="text-sm text-slate-600">Pendapatan</div>
                 <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-600"
                   ><svg
                     viewBox="0 0 20 20"
@@ -223,14 +223,14 @@
                 ></span>
               </div>
               <div id="statRevenue" class="mt-3 text-2xl font-semibold tracking-tight">Rp 0</div>
-              <div id="statRevenueHint" class="mt-1.5 text-xs text-slate-400">total pembayaran diterima</div>
+              <div id="statRevenueHint" class="mt-1.5 text-xs text-slate-500">total pembayaran diterima</div>
             </div>
             <button
               id="statOutstandingCard"
               class="rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-card transition hover:border-amber-300 hover:shadow-lg"
             >
               <div class="flex items-start justify-between">
-                <div class="text-sm text-slate-500">Belum Lunas</div>
+                <div class="text-sm text-slate-600">Belum Lunas</div>
                 <span class="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-600"
                   ><svg
                     viewBox="0 0 20 20"
@@ -245,7 +245,7 @@
                 ></span>
               </div>
               <div id="statOutstanding" class="mt-3 text-2xl font-semibold tracking-tight">Rp 0</div>
-              <div id="statOutstandingHint" class="mt-1.5 flex items-center gap-1 text-xs text-slate-400">
+              <div id="statOutstandingHint" class="mt-1.5 flex items-center gap-1 text-xs text-slate-500">
                 belum lunas
               </div>
             </button>
@@ -256,24 +256,24 @@
               <div class="flex flex-wrap items-end justify-between gap-2">
                 <div>
                   <h3 class="font-semibold">Pendapatan 12 bulan terakhir</h3>
-                  <p class="mt-0.5 text-xs text-slate-400">Berdasarkan tanggal pembayaran diterima</p>
+                  <p class="mt-0.5 text-xs text-slate-500">Berdasarkan tanggal pembayaran diterima</p>
                 </div>
                 <div class="text-right">
                   <div id="chartTotal" class="text-lg font-semibold tracking-tight">Rp 0</div>
-                  <div class="text-[11px] text-slate-400">total 12 bulan</div>
+                  <div class="text-[11px] text-slate-500">total 12 bulan</div>
                 </div>
               </div>
               <div id="chartBars" class="mt-5 space-y-2"></div>
               <div
                 id="chartSummary"
-                class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-[11px] text-slate-400"
+                class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-[11px] text-slate-500"
               ></div>
             </div>
             <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
               <div class="flex items-center justify-between">
                 <div>
                   <h3 class="font-semibold">Perlu ditindaklanjuti</h3>
-                  <p class="mt-0.5 text-xs text-slate-400">Tagihan paling lama</p>
+                  <p class="mt-0.5 text-xs text-slate-500">Tagihan paling lama</p>
                 </div>
                 <button data-page="collections" class="text-xs font-semibold text-indigo-600 hover:underline">
                   Lihat semua
@@ -287,13 +287,13 @@
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <div>
                 <h3 class="font-semibold">Invoice terbaru</h3>
-                <p class="text-xs text-slate-400">Klik invoice untuk melihat detail</p>
+                <p class="text-xs text-slate-500">Klik invoice untuk melihat detail</p>
               </div>
               <button data-page="invoices" class="text-sm font-medium text-indigo-600">Lihat semua</button>
             </div>
             <div class="overflow-x-auto">
               <table class="rt rt-card w-full min-w-[700px] text-left text-sm">
-                <thead class="bg-slate-50/70 text-xs text-slate-400">
+                <thead class="bg-slate-50/70 text-xs text-slate-500">
                   <tr>
                     <th class="px-5 py-3">Invoice</th>
                     <th class="px-5 py-3">Pelanggan</th>
@@ -310,7 +310,7 @@
         <section id="page-customers" class="page">
           <div class="mb-6 flex items-end justify-between gap-4">
             <div>
-              <p class="text-sm text-slate-500">Database pelanggan</p>
+              <p class="text-sm text-slate-600">Database pelanggan</p>
               <h2 class="mt-1 text-2xl font-semibold">Pelanggan</h2>
             </div>
             <button id="addCustomer" class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white">
@@ -327,7 +327,7 @@
             </div>
             <div class="overflow-x-auto">
               <table class="rt w-full min-w-[700px] text-left text-sm">
-                <thead class="bg-slate-50/70 text-xs text-slate-400">
+                <thead class="bg-slate-50/70 text-xs text-slate-500">
                   <tr>
                     <th class="px-5 py-3">Nama</th>
                     <th class="px-5 py-3">Telepon</th>
@@ -345,7 +345,7 @@
         <section id="page-invoices" class="page">
           <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p class="text-sm text-slate-500">Keuangan & pekerjaan</p>
+              <p class="text-sm text-slate-600">Keuangan & pekerjaan</p>
               <h2 class="mt-1 text-2xl font-semibold">Invoice</h2>
             </div>
             <button id="addInvoice" class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white">
@@ -369,7 +369,7 @@
             </div>
             <div class="overflow-x-auto">
               <table class="rt w-full min-w-[900px] text-left text-sm">
-                <thead class="bg-slate-50/70 text-xs text-slate-400">
+                <thead class="bg-slate-50/70 text-xs text-slate-500">
                   <tr>
                     <th class="px-5 py-3">Invoice</th>
                     <th class="px-5 py-3">Pelanggan</th>
@@ -388,7 +388,7 @@
         <section id="page-collections" class="page">
           <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p class="text-sm text-slate-500">Tindak lanjut tagihan</p>
+              <p class="text-sm text-slate-600">Tindak lanjut tagihan</p>
               <h2 class="mt-1 text-2xl font-semibold">Penagihan</h2>
             </div>
             <button
@@ -400,19 +400,19 @@
           </div>
           <div class="grid gap-4 sm:grid-cols-3">
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-card sm:p-5">
-              <div class="text-sm text-slate-500">Total belum lunas</div>
+              <div class="text-sm text-slate-600">Total belum lunas</div>
               <div id="colTotal" class="mt-3 text-2xl font-semibold">Rp 0</div>
-              <div id="colCount" class="mt-1 text-xs text-slate-400">0 invoice</div>
+              <div id="colCount" class="mt-1 text-xs text-slate-500">0 invoice</div>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-card sm:p-5">
-              <div class="text-sm text-slate-500">Tunggakan tertua</div>
+              <div class="text-sm text-slate-600">Tunggakan tertua</div>
               <div id="colOldest" class="mt-3 text-2xl font-semibold">0 hari</div>
-              <div id="colOldestLabel" class="mt-1 text-xs text-slate-400">-</div>
+              <div id="colOldestLabel" class="mt-1 text-xs text-slate-500">-</div>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-card sm:p-5">
-              <div class="text-sm text-slate-500">Belum pernah ditagih</div>
+              <div class="text-sm text-slate-600">Belum pernah ditagih</div>
               <div id="colNever" class="mt-3 text-2xl font-semibold">0</div>
-              <div class="mt-1 text-xs text-slate-400">invoice menunggu tindak lanjut</div>
+              <div class="mt-1 text-xs text-slate-500">invoice menunggu tindak lanjut</div>
             </div>
           </div>
           <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
@@ -432,7 +432,7 @@
             </div>
             <div class="overflow-x-auto">
               <table class="rt w-full min-w-[1040px] text-left text-sm">
-                <thead class="bg-slate-50/70 text-xs text-slate-400">
+                <thead class="bg-slate-50/70 text-xs text-slate-500">
                   <tr>
                     <th class="px-5 py-3">Invoice</th>
                     <th class="px-5 py-3">Pelanggan</th>
@@ -447,7 +447,7 @@
               </table>
             </div>
           </div>
-          <p class="mt-3 text-xs text-slate-400">
+          <p class="mt-3 text-xs text-slate-500">
             Umur dihitung dari tanggal invoice. Invoice berstatus draf baru muncul bila Anda memilih "Termasuk invoice
             draf".
           </p>
@@ -455,12 +455,12 @@
 
         <section id="page-settings" class="page">
           <div class="mb-6">
-            <p class="text-sm text-slate-500">Konfigurasi</p>
+            <p class="text-sm text-slate-600">Konfigurasi</p>
             <h2 class="mt-1 text-2xl font-semibold">Pengaturan</h2>
           </div>
           <div class="max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
             <h3 class="font-semibold">Backend</h3>
-            <p class="mt-2 text-sm leading-6 text-slate-500">
+            <p class="mt-2 text-sm leading-6 text-slate-600">
               Seluruh data pelanggan, invoice, pembayaran, dan penagihan disimpan di Supabase beserta akun login Anda.
               Nomor invoice dan status pembayaran dihitung di sisi database, sehingga data tetap konsisten meski dibuka
               dari beberapa perangkat.
@@ -471,7 +471,7 @@
           </div>
           <div class="mt-6 max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
             <h3 class="font-semibold">Data</h3>
-            <p class="mt-2 text-sm leading-6 text-slate-500">
+            <p class="mt-2 text-sm leading-6 text-slate-600">
               Setiap perubahan langsung tersimpan dan dapat dibuka dari perangkat lain setelah masuk dengan akun yang
               sama. Setiap pelanggan hanya dapat melihat invoice miliknya lewat tautan bertoken.
             </p>
@@ -483,7 +483,7 @@
           </div>
           <div class="mt-6 max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
             <h3 class="font-semibold">Keamanan</h3>
-            <p class="mt-2 text-sm leading-6 text-slate-500">
+            <p class="mt-2 text-sm leading-6 text-slate-600">
               Akun aktif: <strong id="authUserLabel">-</strong>. Kata sandi dikelola oleh Supabase Auth dan tidak pernah
               disimpan di aplikasi ini. Untuk menggantinya, isi kata sandi sekarang lalu kata sandi baru di bawah.
             </p>
@@ -526,11 +526,11 @@
           <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between no-print">
             <div class="flex items-start justify-between gap-3 sm:block">
               <div class="min-w-0">
-                <button id="backInvoices" class="mb-2 text-sm font-medium text-slate-500 hover:text-slate-900">
+                <button id="backInvoices" class="mb-2 text-sm font-medium text-slate-600 hover:text-slate-900">
                   ← Kembali ke invoice
                 </button>
                 <h2 class="text-xl font-semibold sm:text-2xl">Detail Invoice</h2>
-                <p id="detailNumberTop" class="mt-1 truncate text-sm text-slate-400"></p>
+                <p id="detailNumberTop" class="mt-1 truncate text-sm text-slate-500"></p>
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
@@ -553,7 +553,7 @@
                     stroke-width="2"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    class="h-3.5 w-3.5 text-slate-400"
+                    class="h-3.5 w-3.5 text-slate-500"
                   >
                     <path d="M6 8.5l4 4 4-4" />
                   </svg>
@@ -573,7 +573,7 @@
               </button>
               <button
                 id="detailCollectBtn"
-                class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                class="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
               >
                 Tagih
               </button>
@@ -598,7 +598,7 @@
                     stroke-width="2"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    class="h-3.5 w-3.5 text-slate-400"
+                    class="h-3.5 w-3.5 text-slate-500"
                   >
                     <path d="M6 8.5l4 4 4-4" />
                   </svg>
@@ -620,34 +620,34 @@
                       class="mb-3 h-11 w-auto object-contain"
                     />
                     <h3 class="text-xl font-bold tracking-tight">RUMAH JOK PONTIANAK</h3>
-                    <p class="mt-1 text-sm text-slate-500">Restorasi Sofa · Kursi · Upholstery</p>
-                    <p class="mt-2 text-xs leading-5 text-slate-400">
+                    <p class="mt-1 text-sm text-slate-600">Restorasi Sofa · Kursi · Upholstery</p>
+                    <p class="mt-2 text-xs leading-5 text-slate-500">
                       Pontianak, Kalimantan Barat<br />Invoice digital resmi
                     </p>
                   </div>
                   <div class="sm:text-right">
-                    <div class="text-xs font-semibold uppercase tracking-[.15em] text-slate-400">Invoice</div>
+                    <div class="text-xs font-semibold uppercase tracking-[.15em] text-slate-500">Invoice</div>
                     <div id="pNumber" class="mt-1 text-lg font-bold"></div>
-                    <div id="pDate" class="mt-1 text-sm text-slate-500"></div>
+                    <div id="pDate" class="mt-1 text-sm text-slate-600"></div>
                     <div id="pStatus" class="mt-3"></div>
                   </div>
                 </div>
                 <div class="grid gap-6 border-b border-slate-200 py-7 sm:grid-cols-2">
                   <div>
-                    <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Bill To</div>
+                    <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-500">Bill To</div>
                     <div id="pCustomer" class="mt-2 font-semibold"></div>
-                    <div id="pPhone" class="mt-1 text-sm text-slate-500"></div>
-                    <div id="pAddress" class="mt-1 text-sm text-slate-500"></div>
+                    <div id="pPhone" class="mt-1 text-sm text-slate-600"></div>
+                    <div id="pAddress" class="mt-1 text-sm text-slate-600"></div>
                   </div>
                   <div>
-                    <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Objek Pekerjaan</div>
+                    <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-500">Objek Pekerjaan</div>
                     <div id="pObject" class="mt-2 font-semibold"></div>
-                    <div id="pDescription" class="mt-1 text-sm leading-5 text-slate-500"></div>
+                    <div id="pDescription" class="mt-1 text-sm leading-5 text-slate-600"></div>
                   </div>
                 </div>
                 <div class="py-7">
                   <table class="w-full text-sm">
-                    <thead class="border-b border-slate-200 text-left text-xs text-slate-400">
+                    <thead class="border-b border-slate-200 text-left text-xs text-slate-500">
                       <tr>
                         <th class="pb-3">Deskripsi</th>
                         <th class="pb-3 text-right">Qty</th>
@@ -659,10 +659,10 @@
                   </table>
                   <div class="ml-auto mt-7 max-w-sm space-y-3 text-sm">
                     <div class="flex justify-between">
-                      <span class="text-slate-500">Subtotal</span><span id="pSubtotal"></span>
+                      <span class="text-slate-600">Subtotal</span><span id="pSubtotal"></span>
                     </div>
                     <div class="flex justify-between">
-                      <span class="text-slate-500">Diskon</span><span id="pDiscount"></span>
+                      <span class="text-slate-600">Diskon</span><span id="pDiscount"></span>
                     </div>
                     <div class="flex justify-between border-t border-slate-200 pt-3 text-lg font-bold">
                       <span>Total</span><span id="pTotal"></span>
@@ -671,16 +671,16 @@
                 </div>
                 <div class="grid gap-5 border-t border-slate-200 pt-6 sm:grid-cols-2">
                   <div>
-                    <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Pembayaran</div>
+                    <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-500">Pembayaran</div>
                     <div class="mt-2 text-sm text-slate-600">Sudah dibayar: <strong id="pPaid"></strong></div>
                     <div class="mt-1 text-sm text-slate-600">Sisa: <strong id="pRemaining"></strong></div>
                   </div>
                   <div class="sm:text-right">
-                    <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Catatan</div>
-                    <div id="pNotes" class="mt-2 text-sm leading-5 text-slate-500"></div>
+                    <div class="text-[10px] font-bold uppercase tracking-[.15em] text-slate-500">Catatan</div>
+                    <div id="pNotes" class="mt-2 text-sm leading-5 text-slate-600"></div>
                   </div>
                 </div>
-                <div class="mt-8 border-t border-slate-100 pt-5 text-center text-[11px] text-slate-400">
+                <div class="mt-8 border-t border-slate-100 pt-5 text-center text-[11px] text-slate-500">
                   Terima kasih telah mempercayakan pekerjaan kepada Rumah Jok Pontianak.
                 </div>
               </div>
@@ -696,11 +696,11 @@
                   </div>
                   <div class="mt-4 grid grid-cols-2 gap-4">
                     <div>
-                      <div class="text-xs text-slate-400">Total</div>
+                      <div class="text-xs text-slate-500">Total</div>
                       <div id="sideTotal" class="mt-1 font-semibold"></div>
                     </div>
                     <div>
-                      <div class="text-xs text-slate-400">Sisa</div>
+                      <div class="text-xs text-slate-500">Sisa</div>
                       <div id="sideRemaining" class="mt-1 font-semibold"></div>
                     </div>
                   </div>
@@ -717,17 +717,20 @@
                     <h3 class="font-semibold">Penagihan</h3>
                     <button id="sideCollectBtn" class="text-xs font-semibold text-indigo-600">+ Tagih</button>
                   </div>
-                  <div id="collectSummary" class="mt-3 text-sm leading-6 text-slate-500">Belum pernah ditagih.</div>
+                  <div id="collectSummary" class="mt-3 text-sm leading-6 text-slate-600">Belum pernah ditagih.</div>
                   <div id="collectPromiseNote" class="mt-2"></div>
                   <div id="collectionHistory" class="mt-4 space-y-2"></div>
                 </div>
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
                   <h3 class="font-semibold">Bagikan invoice</h3>
-                  <p class="mt-1 text-sm leading-5 text-slate-500">
+                  <p class="mt-1 text-sm leading-5 text-slate-600">
                     Kirim link invoice publik melalui WhatsApp setelah backend aktif.
                   </p>
                   <div class="mt-4 grid gap-2">
-                    <button id="sideWa" class="rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white">
+                    <button
+                      id="sideWa"
+                      class="rounded-xl bg-emerald-700 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
+                    >
                       Salin link invoice</button
                     ><button id="sidePdf" class="rounded-xl border border-slate-200 py-2.5 text-sm font-semibold">
                       Download / Print PDF
@@ -747,7 +750,7 @@
         <div class="flex justify-between">
           <div>
             <h3 id="customerModalTitle" class="text-lg font-semibold">Tambah pelanggan</h3>
-            <p id="customerModalHint" class="mt-1 text-sm text-slate-400">Data pelanggan untuk invoice.</p>
+            <p id="customerModalHint" class="mt-1 text-sm text-slate-500">Data pelanggan untuk invoice.</p>
           </div>
           <button data-close="customerModal">✕</button>
         </div>
@@ -778,7 +781,7 @@
         <div class="flex justify-between border-b border-slate-100 p-6">
           <div>
             <h3 id="invoiceModalTitle" class="text-lg font-semibold">Invoice baru</h3>
-            <p class="mt-1 text-sm text-slate-400">
+            <p class="mt-1 text-sm text-slate-500">
               Setelah dibuat, invoice dapat dibuka untuk PDF, WhatsApp, dan pembayaran.
             </p>
           </div>
@@ -836,7 +839,7 @@
             <div class="mb-3 flex justify-between">
               <div>
                 <h4 class="font-semibold">Item pekerjaan</h4>
-                <p class="text-xs text-slate-400">Backend nanti tetap menghitung ulang.</p>
+                <p class="text-xs text-slate-500">Backend nanti tetap menghitung ulang.</p>
               </div>
               <button type="button" id="addItem" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">
                 + Item
@@ -871,14 +874,14 @@
         <div class="flex justify-between">
           <div>
             <h3 class="text-lg font-semibold">Tambah pembayaran</h3>
-            <p id="paymentInvoiceLabel" class="mt-1 text-sm text-slate-400"></p>
+            <p id="paymentInvoiceLabel" class="mt-1 text-sm text-slate-500"></p>
           </div>
           <button data-close="paymentModal">✕</button>
         </div>
         <form id="paymentForm" class="mt-6 space-y-4">
           <div class="rounded-xl bg-slate-50 p-4 text-sm">
             <div class="flex justify-between">
-              <span class="text-slate-500">Sisa pembayaran</span><strong id="paymentRemainingLabel"></strong>
+              <span class="text-slate-600">Sisa pembayaran</span><strong id="paymentRemainingLabel"></strong>
             </div>
           </div>
           <label class="block text-sm font-medium"
@@ -920,7 +923,7 @@
         <div class="flex justify-between border-b border-slate-100 p-6">
           <div>
             <h3 class="text-lg font-semibold">Tagih pelanggan</h3>
-            <p id="collectInvoiceLabel" class="mt-1 text-sm text-slate-400"></p>
+            <p id="collectInvoiceLabel" class="mt-1 text-sm text-slate-500"></p>
           </div>
           <button data-close="collectModal">✕</button>
         </div>
@@ -975,7 +978,10 @@
             /></label>
           </div>
           <div class="flex flex-col gap-2 sm:flex-row">
-            <button id="collectWaBtn" class="flex-1 rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white">
+            <button
+              id="collectWaBtn"
+              class="flex-1 rounded-xl bg-emerald-700 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
+            >
               Kirim WhatsApp & catat</button
             ><button id="collectCopyBtn" class="flex-1 rounded-xl border border-slate-200 py-3 text-sm font-semibold">
               Salin pesan</button
@@ -996,7 +1002,7 @@
             <img src="assets/rumahjok-tanpa-kotak.svg" alt="" class="h-9 w-auto shrink-0 object-contain" />
             <div>
               <div class="rj-wordmark text-slate-900">Rumah<span class="rj-accent">Jok</span></div>
-              <div class="text-xs text-slate-500">Pontianak · Kalimantan Barat</div>
+              <div class="text-xs text-slate-600">Pontianak · Kalimantan Barat</div>
             </div>
           </div>
           <div class="relative">
@@ -1058,7 +1064,7 @@
               </div>
             </div>
           </div>
-          <p class="relative text-xs text-slate-500">© 2026 Rumah Jok Pontianak</p>
+          <p class="relative text-xs text-slate-600">© 2026 Rumah Jok Pontianak</p>
         </div>
 
         <!-- Panel kanan: formulir masuk -->
@@ -1068,7 +1074,7 @@
               <img src="assets/rumahjok-tanpa-kotak.svg" alt="" class="h-10 w-auto shrink-0 object-contain" />
               <div>
                 <div class="rj-wordmark text-slate-900">Rumah<span class="rj-accent">Jok</span></div>
-                <div class="text-xs text-slate-500">Pontianak · Admin</div>
+                <div class="text-xs text-slate-600">Pontianak · Admin</div>
               </div>
             </div>
 
@@ -1080,7 +1086,7 @@
                 ><span id="connText">Memeriksa koneksi...</span></span
               >
               <h1 class="mt-4 text-2xl font-semibold tracking-tight text-slate-900">Masuk ke panel admin</h1>
-              <p class="mt-1.5 text-sm leading-6 text-slate-500">
+              <p class="mt-1.5 text-sm leading-6 text-slate-600">
                 Masuk dengan email dan kata sandi akun Anda untuk membuka data pelanggan, invoice, dan penagihan.
               </p>
 
@@ -1102,7 +1108,7 @@
                   ><span class="mb-1.5 block text-sm font-semibold text-slate-700">Email</span>
                   <span class="relative block">
                     <span
-                      class="pointer-events-none absolute inset-y-0 left-0 grid w-11 place-items-center text-slate-400"
+                      class="pointer-events-none absolute inset-y-0 left-0 grid w-11 place-items-center text-slate-500"
                       ><svg
                         viewBox="0 0 20 20"
                         fill="none"
@@ -1119,7 +1125,7 @@
                       type="email"
                       autocomplete="username"
                       required
-                      class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                      class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
                     />
                   </span>
                 </label>
@@ -1127,7 +1133,7 @@
                   ><span class="mb-1.5 block text-sm font-semibold text-slate-700">Kata sandi</span>
                   <span class="relative block">
                     <span
-                      class="pointer-events-none absolute inset-y-0 left-0 grid w-11 place-items-center text-slate-400"
+                      class="pointer-events-none absolute inset-y-0 left-0 grid w-11 place-items-center text-slate-500"
                       ><svg
                         viewBox="0 0 20 20"
                         fill="none"
@@ -1149,7 +1155,7 @@
                     <button
                       type="button"
                       id="togglePass"
-                      class="absolute inset-y-0 right-1.5 my-auto h-8 rounded-lg px-3 text-xs font-semibold text-slate-500 hover:bg-slate-100"
+                      class="absolute inset-y-0 right-1 my-auto h-10 rounded-lg px-3 text-xs font-semibold text-slate-600 hover:bg-slate-100"
                     >
                       Lihat
                     </button>
@@ -1169,10 +1175,14 @@
               </form>
 
               <div id="forgotWrap">
-                <button id="forgotBtn" type="button" class="mt-4 text-xs font-semibold text-indigo-600 hover:underline">
+                <button
+                  id="forgotBtn"
+                  type="button"
+                  class="mt-2 rounded-lg py-2.5 pr-3 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 hover:underline"
+                >
                   Lupa kata sandi?
                 </button>
-                <div id="forgotBox" class="mt-2 hidden rounded-xl bg-slate-50 p-4 text-xs leading-5 text-slate-500">
+                <div id="forgotBox" class="mt-2 hidden rounded-xl bg-slate-50 p-4 text-xs leading-5 text-slate-600">
                   Masukkan email akun Anda, lalu kami kirimkan tautan untuk membuat kata sandi baru.
                   <input
                     id="forgotEmail"
@@ -1191,7 +1201,7 @@
               </div>
             </div>
 
-            <p class="mt-6 text-center text-xs leading-5 text-slate-500">
+            <p class="mt-6 text-center text-xs leading-5 text-slate-600">
               Data pelanggan dan invoice tersimpan di Supabase dan dapat dibuka dari perangkat mana pun.
             </p>
           </div>
@@ -1210,7 +1220,7 @@
       data-width="248"
       class="menu-pop menu-sheet fixed z-[70] hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl"
     >
-      <div class="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">
+      <div class="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-[.15em] text-slate-500">
         Ubah status invoice
       </div>
       <button type="button" role="menuitem" data-status="DRAFT" class="menu-item">
@@ -1294,7 +1304,7 @@
       data-width="240"
       class="menu-pop menu-sheet fixed z-[70] hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl"
     >
-      <div class="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Bagikan</div>
+      <div class="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-[.15em] text-slate-500">Bagikan</div>
       <button id="detailWaBtn" role="menuitem" class="menu-item">
         <svg
           viewBox="0 0 20 20"
@@ -1335,7 +1345,7 @@
         >Lihat pratinjau
       </button>
       <div class="my-1.5 border-t border-slate-100"></div>
-      <div class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[.15em] text-slate-400">Ubah</div>
+      <div class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[.15em] text-slate-500">Ubah</div>
       <button id="detailEditBtn" role="menuitem" class="menu-item">
         <svg
           viewBox="0 0 20 20"
@@ -1373,25 +1383,25 @@
       <div class="grid grid-cols-4">
         <button
           data-mob="invoices"
-          class="mob-btn flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-500"
+          class="mob-btn flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-600"
         >
           <span class="text-lg leading-none">▤</span>Invoice
         </button>
         <button
           data-mob="collections"
-          class="mob-btn flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-500"
+          class="mob-btn flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-600"
         >
           <span class="text-lg leading-none">✉</span>Penagihan
         </button>
         <button
           id="mobNewInvoice"
-          class="flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-500"
+          class="flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-600"
         >
           <span class="text-lg leading-none">＋</span>Baru
         </button>
         <button
           data-mob="customers"
-          class="mob-btn flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-500"
+          class="mob-btn flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-600"
         >
           <span class="text-lg leading-none">♙</span>Pelanggan
         </button>

@@ -427,12 +427,12 @@ function renderChart() {
   const rerata = total / Math.max(1, terisi);
   const terbaik = bulan.reduce((a, b) => (b.nilai > a.nilai ? b : a), bulan[0]);
   chartSummary.innerHTML = [
-    `<span><span class="font-semibold text-slate-500">${terisi}</span> dari 12 bulan ada pemasukan</span>`,
+    `<span><span class="font-semibold text-slate-600">${terisi}</span> dari 12 bulan ada pemasukan</span>`,
     terisi
-      ? `<span>Rata-rata <span class="font-semibold text-slate-500">${rupiah(rerata)}</span> per bulan aktif</span>`
+      ? `<span>Rata-rata <span class="font-semibold text-slate-600">${rupiah(rerata)}</span> per bulan aktif</span>`
       : '',
     terbaik.nilai
-      ? `<span>Terbaik <span class="font-semibold text-slate-500">${terbaik.label} ${terbaik.tahun}</span> (${rupiah(terbaik.nilai)})</span>`
+      ? `<span>Terbaik <span class="font-semibold text-slate-600">${terbaik.label} ${terbaik.tahun}</span> (${rupiah(terbaik.nilai)})</span>`
       : '',
   ]
     .filter(Boolean)
@@ -443,16 +443,19 @@ function renderChart() {
       /* Tandai pergantian tahun pada kolom pertama dan setiap Januari */
       const gantiTahun = n === 0 || b.label === 'Jan';
       const tanda = ini
-        ? '<span class="text-[9px] font-bold uppercase tracking-[.1em] text-indigo-500">kini</span>'
+        ? '<span class="text-[9px] font-bold uppercase tracking-[.1em] text-indigo-600">kini</span>'
         : gantiTahun
-          ? `<span class="text-[10px] font-semibold text-slate-300">${b.tahun}</span>`
+          ? `<span class="text-[10px] font-semibold text-slate-500">${b.tahun}</span>`
           : '';
-      return `<div class="flex items-center gap-2 sm:gap-2.5 ${b.nilai ? '' : 'opacity-60'}">
-    <div class="w-8 shrink-0 text-[11px] font-medium text-slate-400 sm:w-9">${b.label}</div>
+      /* Bulan tanpa pemasukan ditampilkan lebih pudar, tetapi labelnya tetap
+         slate-500 (kontras 4,76) supaya masih terbaca - bukan slate-400 yang
+         kontrasnya hanya 2,56. */
+      return `<div class="flex items-center gap-2 sm:gap-2.5 ${b.nilai ? '' : 'opacity-70'}">
+    <div class="w-8 shrink-0 text-[11px] font-medium text-slate-500 sm:w-9">${b.label}</div>
     <div class="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100">
       <div class="h-full rounded-full ${ini && b.nilai ? 'bg-indigo-500' : b.nilai ? 'bg-slate-400' : 'bg-transparent'}" style="width:${Math.round((b.nilai / max) * 100)}%"></div>
     </div>
-    <div class="w-[74px] shrink-0 text-right text-[11px] font-semibold tabular-nums sm:w-[86px] ${b.nilai ? 'text-slate-700' : 'text-slate-300'}">${b.nilai ? rupiah(b.nilai) : '&ndash;'}</div>
+    <div class="w-[74px] shrink-0 text-right text-[11px] font-semibold tabular-nums sm:w-[86px] ${b.nilai ? 'text-slate-700' : 'text-slate-500'}">${b.nilai ? rupiah(b.nilai) : '&ndash;'}</div>
     <div class="w-8 shrink-0 text-right sm:w-11">${tanda}</div>
   </div>`;
     })
@@ -473,10 +476,10 @@ function renderDashCollect() {
           const c = customer(i.customerId),
             a = AGING(i);
           return `<button onclick="openDetail('${i.id}')" class="flex w-full items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3 text-left transition hover:border-slate-200 hover:bg-slate-50">
-    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-xs font-bold text-slate-500 ring-1 ring-slate-200">${ageDays(i)}</span>
+    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-xs font-bold text-slate-600 ring-1 ring-slate-200">${ageDays(i)}</span>
     <span class="min-w-0 flex-1">
       <span class="block truncate text-sm font-semibold text-slate-800">${esc(c ? c.name : '-')}</span>
-      <span class="block truncate text-xs text-slate-400">${esc(i.number)} · ${esc(i.objectType)}</span>
+      <span class="block truncate text-xs text-slate-500">${esc(i.number)} · ${esc(i.objectType)}</span>
     </span>
     <span class="shrink-0 text-right">
       <span class="block text-sm font-semibold text-slate-800">${rupiah(Math.max(0, i.total - i.paid))}</span>
@@ -485,7 +488,7 @@ function renderDashCollect() {
   </button>`;
         })
         .join('')
-    : `<div class="rounded-xl border border-dashed border-slate-200 p-6 text-center"><div class="text-sm font-medium text-emerald-700">Semua tagihan lunas</div><div class="mt-1 text-xs text-slate-400">Tidak ada yang perlu ditagih.</div></div>`;
+    : `<div class="rounded-xl border border-dashed border-slate-200 p-6 text-center"><div class="text-sm font-medium text-emerald-700">Semua tagihan lunas</div><div class="mt-1 text-xs text-slate-500">Tidak ada yang perlu ditagih.</div></div>`;
 }
 
 /* Sapaan & tanggal mengikuti waktu setempat */
@@ -533,10 +536,10 @@ function renderCollections() {
             a = AGING(i),
             l = lastCollection(i),
             pr = openPromise(i);
-          return `<tr class="align-top hover:bg-slate-50"><td data-l="Invoice" class="px-5 py-4"><button onclick="openDetail('${i.id}')" class="font-medium text-indigo-600 hover:underline">${esc(i.number)}</button><div class="mt-1">${badge(i.status)}</div></td><td data-l="Pelanggan" class="px-5 py-4">${esc(c ? c.name : '-')}<div class="text-xs text-slate-400">${esc(c ? c.phone : '-')}</div></td><td data-l="Objek" class="px-5 py-4 text-slate-500">${esc(i.objectType)}${i.objectName ? ' - ' + esc(i.objectName) : ''}</td><td data-l="Sisa" class="px-5 py-4 text-right"><div class="font-semibold">${rupiah(Math.max(0, i.total - i.paid))}</div><div class="text-xs text-slate-400">dari ${rupiah(i.total)}</div></td><td data-l="Umur" class="px-5 py-4"><span class="rounded-full px-2.5 py-1 text-[11px] font-semibold ${a.bg}">${a.label}</span>${pr ? `<div class="mt-2 text-xs font-semibold text-emerald-700">Janji bayar ${new Date(pr + 'T00:00:00').toLocaleDateString('id-ID')}</div>` : ''}</td><td data-l="Terakhir ditagih" class="px-5 py-4 text-xs">${l ? `<div class="font-medium text-slate-700">${new Date(l.date + 'T00:00:00').toLocaleDateString('id-ID')}</div><div class="text-slate-400">${esc(label(CONTACT_LABEL, l.method))} - ${esc(label(RESULT_LABEL, l.result))}</div>` : '<span class="text-slate-400">Belum pernah</span>'}</td><td class="px-5 py-4"><div class="flex justify-end gap-2"><button onclick="openCollectModal('${i.id}')" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">Tagih</button><button onclick="openDetail('${i.id}')" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Buka</button></div></td></tr>`;
+          return `<tr class="align-top hover:bg-slate-50"><td data-l="Invoice" class="px-5 py-4"><button onclick="openDetail('${i.id}')" class="font-medium text-indigo-600 hover:underline">${esc(i.number)}</button><div class="mt-1">${badge(i.status)}</div></td><td data-l="Pelanggan" class="px-5 py-4">${esc(c ? c.name : '-')}<div class="text-xs text-slate-500">${esc(c ? c.phone : '-')}</div></td><td data-l="Objek" class="px-5 py-4 text-slate-600">${esc(i.objectType)}${i.objectName ? ' - ' + esc(i.objectName) : ''}</td><td data-l="Sisa" class="px-5 py-4 text-right"><div class="font-semibold">${rupiah(Math.max(0, i.total - i.paid))}</div><div class="text-xs text-slate-500">dari ${rupiah(i.total)}</div></td><td data-l="Umur" class="px-5 py-4"><span class="rounded-full px-2.5 py-1 text-[11px] font-semibold ${a.bg}">${a.label}</span>${pr ? `<div class="mt-2 text-xs font-semibold text-emerald-700">Janji bayar ${new Date(pr + 'T00:00:00').toLocaleDateString('id-ID')}</div>` : ''}</td><td data-l="Terakhir ditagih" class="px-5 py-4 text-xs">${l ? `<div class="font-medium text-slate-700">${new Date(l.date + 'T00:00:00').toLocaleDateString('id-ID')}</div><div class="text-slate-500">${esc(label(CONTACT_LABEL, l.method))} - ${esc(label(RESULT_LABEL, l.result))}</div>` : '<span class="text-slate-500">Belum pernah</span>'}</td><td class="px-5 py-4"><div class="flex justify-end gap-2"><button onclick="openCollectModal('${i.id}')" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">Tagih</button><button onclick="openDetail('${i.id}')" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Buka</button></div></td></tr>`;
         })
         .join('')
-    : `<tr><td colspan="7" class="px-5 py-10 text-center text-sm text-slate-400">Tidak ada tagihan yang cocok. Semua bersih.</td></tr>`;
+    : `<tr><td colspan="7" class="px-5 py-10 text-center text-sm text-slate-500">Tidak ada tagihan yang cocok. Semua bersih.</td></tr>`;
 }
 function renderAll() {
   renderRecent();
@@ -562,7 +565,7 @@ function renderRecent() {
             `<tr class="cursor-pointer hover:bg-slate-50" onclick="openDetail('${i.id}')"><td data-l="Invoice">${esc(i.number)}</td><td data-l="Pelanggan">${esc(customer(i.customerId) ? customer(i.customerId).name : '-')}</td><td data-l="Total" class="font-semibold">${rupiah(i.total)}</td><td data-l="Status">${badge(i.status)}</td></tr>`
         )
         .join('')
-    : `<tr><td colspan="4" class="px-5 py-8 text-center text-sm text-slate-400">Belum ada invoice.</td></tr>`;
+    : `<tr><td colspan="4" class="px-5 py-8 text-center text-sm text-slate-500">Belum ada invoice.</td></tr>`;
 }
 function renderCustomers() {
   const q = customerSearch.value.toLowerCase().trim();
@@ -573,10 +576,10 @@ function renderCustomers() {
     ? rows
         .map(
           (c) =>
-            `<tr><td data-l="Nama" class="px-5 py-4 font-medium">${esc(c.name)}</td><td data-l="Telepon" class="px-5 py-4">${esc(c.phone)}</td><td data-l="Alamat" class="px-5 py-4 text-slate-500">${esc(c.address || '-')}</td><td data-l="Invoice" class="px-5 py-4">${countInvoices(c.id)}</td><td class="px-5 py-4"><div class="flex justify-end gap-2"><button onclick="editCustomer('${c.id}')" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Edit</button><button onclick="deleteCustomer('${c.id}')" class="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">Hapus</button></div></td></tr>`
+            `<tr><td data-l="Nama" class="px-5 py-4 font-medium">${esc(c.name)}</td><td data-l="Telepon" class="px-5 py-4">${esc(c.phone)}</td><td data-l="Alamat" class="px-5 py-4 text-slate-600">${esc(c.address || '-')}</td><td data-l="Invoice" class="px-5 py-4">${countInvoices(c.id)}</td><td class="px-5 py-4"><div class="flex justify-end gap-2"><button onclick="editCustomer('${c.id}')" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Edit</button><button onclick="deleteCustomer('${c.id}')" class="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">Hapus</button></div></td></tr>`
         )
         .join('')
-    : `<tr><td colspan="5" class="px-5 py-8 text-center text-sm text-slate-400">Tidak ada pelanggan yang cocok.</td></tr>`;
+    : `<tr><td colspan="5" class="px-5 py-8 text-center text-sm text-slate-500">Tidak ada pelanggan yang cocok.</td></tr>`;
 }
 function renderInvoices() {
   const q = invoiceSearch.value.toLowerCase().trim(),
@@ -591,10 +594,10 @@ function renderInvoices() {
     ? rows
         .map(
           (i) =>
-            `<tr class="hover:bg-slate-50"><td data-l="Invoice" class="px-5 py-4 font-medium">${esc(i.number)}</td><td data-l="Pelanggan" class="px-5 py-4">${esc(customer(i.customerId) ? customer(i.customerId).name : '-')}</td><td data-l="Objek" class="px-5 py-4 text-slate-500">${esc(i.objectType)} - ${esc(i.objectName)}</td><td data-l="Total" class="px-5 py-4 font-semibold">${rupiah(i.total)}</td><td data-l="Status" class="px-5 py-4">${badge(i.status)}</td><td class="px-5 py-4"><div class="flex justify-end gap-2"><button onclick="openDetail('${i.id}')" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Buka</button><button onclick="editInvoice('${i.id}')" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Edit</button><button onclick="deleteInvoice('${i.id}')" class="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">Hapus</button></div></td></tr>`
+            `<tr class="hover:bg-slate-50"><td data-l="Invoice" class="px-5 py-4 font-medium">${esc(i.number)}</td><td data-l="Pelanggan" class="px-5 py-4">${esc(customer(i.customerId) ? customer(i.customerId).name : '-')}</td><td data-l="Objek" class="px-5 py-4 text-slate-600">${esc(i.objectType)} - ${esc(i.objectName)}</td><td data-l="Total" class="px-5 py-4 font-semibold">${rupiah(i.total)}</td><td data-l="Status" class="px-5 py-4">${badge(i.status)}</td><td class="px-5 py-4"><div class="flex justify-end gap-2"><button onclick="openDetail('${i.id}')" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Buka</button><button onclick="editInvoice('${i.id}')" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Edit</button><button onclick="deleteInvoice('${i.id}')" class="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600">Hapus</button></div></td></tr>`
         )
         .join('')
-    : `<tr><td colspan="6" class="px-5 py-8 text-center text-sm text-slate-400">Tidak ada invoice yang cocok.</td></tr>`;
+    : `<tr><td colspan="6" class="px-5 py-8 text-center text-sm text-slate-500">Tidak ada invoice yang cocok.</td></tr>`;
 }
 
 function openDetail(id) {
@@ -643,10 +646,10 @@ function openDetail(id) {
         .reverse()
         .map(
           (o) =>
-            `<div class="rounded-xl bg-slate-50 p-3"><div class="flex items-start justify-between gap-2"><div><div class="text-sm font-semibold">${rupiah(o.p.amount)}</div><div class="mt-1 text-xs text-slate-400">${new Date(o.p.date).toLocaleDateString('id-ID')} - ${esc(label(METHOD_LABEL, o.p.method))} - ${esc(o.p.notes || 'Pembayaran')}</div></div><button onclick="deletePayment(${o.idx})" title="Hapus pembayaran" class="rounded-lg px-2 py-1 text-xs font-semibold text-rose-500 hover:bg-rose-50">Hapus</button></div></div>`
+            `<div class="rounded-xl bg-slate-50 p-3"><div class="flex items-start justify-between gap-2"><div><div class="text-sm font-semibold">${rupiah(o.p.amount)}</div><div class="mt-1 text-xs text-slate-500">${new Date(o.p.date).toLocaleDateString('id-ID')} - ${esc(label(METHOD_LABEL, o.p.method))} - ${esc(o.p.notes || 'Pembayaran')}</div></div><button onclick="deletePayment(${o.idx})" title="Hapus pembayaran" class="rounded-lg px-2 py-1 text-xs font-semibold text-rose-500 hover:bg-rose-50">Hapus</button></div></div>`
         )
         .join('')
-    : `<div class="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-400">Belum ada pembayaran.</div>`;
+    : `<div class="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">Belum ada pembayaran.</div>`;
   renderCollectSummary(i);
 }
 async function deletePayment(idx) {
@@ -692,7 +695,7 @@ function navigate(page) {
   document.querySelectorAll('.mob-btn').forEach((x) => {
     const on = x.dataset.mob === page;
     x.classList.toggle('text-indigo-600', on);
-    x.classList.toggle('text-slate-500', !on);
+    x.classList.toggle('text-slate-600', !on);
   });
   closeDetailMenu();
   const m = {
@@ -811,7 +814,7 @@ function fillCustomer(selected) {
 function addItemRow(item) {
   const d = document.createElement('div');
   d.className = 'grid gap-2 sm:grid-cols-[1fr_80px_130px_32px]';
-  d.innerHTML = `<input required placeholder="Deskripsi pekerjaan" value="${esc(item && item.description)}" class="item-desc rounded-lg border border-slate-200 px-3 py-2.5 text-sm"><input required type="number" min="1" value="${item && item.qty ? item.qty : 1}" class="item-qty rounded-lg border border-slate-200 px-3 py-2.5 text-sm"><input required type="number" min="0" value="${item && item.price ? item.price : 0}" class="item-price rounded-lg border border-slate-200 px-3 py-2.5 text-sm"><button type="button" class="remove rounded-lg text-slate-400">&#10005;</button>`;
+  d.innerHTML = `<input required placeholder="Deskripsi pekerjaan" value="${esc(item && item.description)}" class="item-desc rounded-lg border border-slate-200 px-3 py-2.5 text-sm"><input required type="number" min="1" value="${item && item.qty ? item.qty : 1}" class="item-qty rounded-lg border border-slate-200 px-3 py-2.5 text-sm"><input required type="number" min="0" value="${item && item.price ? item.price : 0}" class="item-price rounded-lg border border-slate-200 px-3 py-2.5 text-sm"><button type="button" class="remove rounded-lg text-slate-500">&#10005;</button>`;
   d.querySelectorAll('input').forEach((x) => (x.oninput = previewCreate));
   d.querySelector('.remove').onclick = () => {
     d.remove();
@@ -1241,10 +1244,10 @@ function renderCollectSummary(i) {
           .map((c2, idx) => ({ c2, idx }))
           .map(
             (o) =>
-              `<div class="rounded-xl bg-slate-50 p-3"><div class="flex items-start justify-between gap-2"><div><div class="text-xs font-semibold text-slate-700">${new Date(o.c2.date + 'T00:00:00').toLocaleDateString('id-ID')} - ${esc(label(CONTACT_LABEL, o.c2.method))} - ${esc(label(RESULT_LABEL, o.c2.result))}</div><div class="mt-1 text-xs text-slate-400">${esc(o.c2.note || 'Tidak ada catatan')}</div>${o.c2.promiseDate ? `<div class="mt-1 text-xs font-semibold text-emerald-700">Janji bayar ${new Date(o.c2.promiseDate + 'T00:00:00').toLocaleDateString('id-ID')}</div>` : ''}</div><button onclick="deleteCollection(${i.collections.length - 1 - o.idx})" class="rounded-lg px-2 py-1 text-xs font-semibold text-rose-500 hover:bg-rose-50">Hapus</button></div></div>`
+              `<div class="rounded-xl bg-slate-50 p-3"><div class="flex items-start justify-between gap-2"><div><div class="text-xs font-semibold text-slate-700">${new Date(o.c2.date + 'T00:00:00').toLocaleDateString('id-ID')} - ${esc(label(CONTACT_LABEL, o.c2.method))} - ${esc(label(RESULT_LABEL, o.c2.result))}</div><div class="mt-1 text-xs text-slate-500">${esc(o.c2.note || 'Tidak ada catatan')}</div>${o.c2.promiseDate ? `<div class="mt-1 text-xs font-semibold text-emerald-700">Janji bayar ${new Date(o.c2.promiseDate + 'T00:00:00').toLocaleDateString('id-ID')}</div>` : ''}</div><button onclick="deleteCollection(${i.collections.length - 1 - o.idx})" class="rounded-lg px-2 py-1 text-xs font-semibold text-rose-500 hover:bg-rose-50">Hapus</button></div></div>`
           )
           .join('')
-      : `<div class="rounded-xl border border-dashed border-slate-200 p-3 text-center text-xs text-slate-400">Belum ada riwayat penagihan.</div>`;
+      : `<div class="rounded-xl border border-dashed border-slate-200 p-3 text-center text-xs text-slate-500">Belum ada riwayat penagihan.</div>`;
 }
 function deleteCollection(idx) {
   const i = current();

@@ -250,7 +250,7 @@
         display: flex;
         gap: 34px;
         margin-top: 62px;
-        color: #737b86;
+        color: #656b75;
         font-size: 13px;
       }
       .stats strong {
@@ -271,7 +271,9 @@
         margin-bottom: 44px;
       }
       .kicker {
-        color: var(--accent);
+        /* Label kategori: tetap merah tema, tetapi digelapkan sedikit karena
+           di warna asli kontrasnya hanya 4,31 - di bawah ambang 4,5. */
+        color: #c81f25;
         font-size: 12px;
         letter-spacing: 0.16em;
         text-transform: uppercase;
@@ -316,7 +318,9 @@
       }
       .num {
         font: 700 14px Manrope;
-        color: var(--accent);
+        /* Nomor/kategori pada kartu: merah tema, digelapkan sedikit agar
+           kontrasnya lolos 4,5 di atas latar kartu yang terang. */
+        color: #c81f25;
       }
       .card h3 {
         font: 700 24px Manrope;
@@ -343,6 +347,27 @@
         box-shadow:
           0 22px 55px rgba(30, 45, 65, 0.09),
           inset 0 1px rgba(255, 255, 255, 0.98);
+      }
+      /* Peraga galeri hasil: awalnya memang hanya bidang kosong sebagai
+         penanda tempat foto before-after. Ditambah garis batas putus-putus
+         dan keterangan supaya pengunjung paham bahwa ini wadah foto yang
+         akan diisi, bukan sekadar kotak kosong yang rusak. */
+      .visual.vacant {
+        display: grid;
+        place-items: center;
+        border: 1px dashed rgba(20, 30, 45, 0.16);
+        background: linear-gradient(145deg, #fbfcfd, #eef2f6);
+        box-shadow: none;
+      }
+      .visual.vacant:before {
+        display: none;
+      }
+      .visual.vacant:after {
+        content: attr(data-label);
+        position: static;
+        font: 700 11px Manrope;
+        letter-spacing: 0.18em;
+        color: #8a929d;
       }
       .visual:before {
         content: '';
@@ -400,7 +425,7 @@
           inset 0 1px rgba(255, 255, 255, 0.95);
       }
       .stars {
-        color: var(--accent);
+        color: #ce2026;
         letter-spacing: 4px;
       }
       .quote p {
@@ -408,7 +433,7 @@
         letter-spacing: -0.03em;
       }
       .who {
-        color: #777f8a;
+        color: #656b75;
         font-size: 13px;
       }
       .cta {
@@ -438,7 +463,7 @@
       }
       .footer {
         padding: 34px 0 50px;
-        color: #777f89;
+        color: #656b75;
         font-size: 13px;
         display: flex;
         justify-content: space-between;
@@ -450,8 +475,12 @@
         align-items: center;
       }
       .staff {
-        color: #9aa2ad;
-        border-bottom: 1px dotted rgba(20, 30, 45, 0.22);
+        /* Taust ke panel: harus tetap tenang, tetapi jangan sampai terlalu
+           samar hingga sulit ditemukan. Nilai ini kontrasnya sekitar 4,6
+           di atas latar halaman, jadi masih terbaca tanpa mencolok. */
+        color: #667085;
+        border-bottom: 1px dotted rgba(20, 30, 45, 0.28);
+        padding: 4px 2px;
       }
       .staff:hover {
         color: #17191d;
@@ -592,15 +621,15 @@
               <h2>Detail yang<br />terasa baru.</h2>
             </div>
             <p>
-              Gunakan galeri ini untuk menampilkan foto before-after asli Rumah Jok. Bukti visual membantu calon
-              pelanggan memahami kualitas pengerjaan.
+              Setiap pekerjaan dikerjakan dengan memperhatikan bahan, jahitan, dan kerapian akhir. Kirim foto jok atau
+              sofa Anda, dan kami bantu menilai kemungkinan pengerjaannya.
             </p>
           </div>
           <div class="showcase">
-            <div class="visual"></div>
+            <div class="visual vacant" data-label="FOTO SEBELUM"></div>
             <div class="mini">
-              <div class="visual"></div>
-              <div class="visual"></div>
+              <div class="visual vacant" data-label="FOTO SESUDAH"></div>
+              <div class="visual vacant" data-label="DETAIL JAHITAN"></div>
             </div>
           </div>
         </div>
