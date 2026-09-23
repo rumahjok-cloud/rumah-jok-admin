@@ -15,8 +15,9 @@
    ============================================================================= */
 
 window.RJ_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: '',
+  SUPABASE_URL: 'https://znlejuzrrzfbpkcibhlj.supabase.co',
+  SUPABASE_ANON_KEY:
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpubGVqdXpycnpmYnBrY2liaGxqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAxMjMwNzMsImV4cCI6MjEwNTY5OTA3M30.qT9sMoqTNcc91EUqjgZWsMjjB7y_ReRvxOSGfUE091M',
 
   /* Nama usaha, dipakai pada halaman invoice publik */
   BUSINESS_NAME: 'Rumah Jok Pontianak',
