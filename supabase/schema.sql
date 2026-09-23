@@ -138,12 +138,28 @@ alter table public.invoice_items enable row level security;
 alter table public.payments      enable row level security;
 alter table public.collections   enable row level security;
 
--- Bersihkan kebijakan lama supaya skrip ini bisa dijalankan berulang
-drop policy if exists customers_own     on public.customers;
-drop policy if exists invoices_own      on public.invoices;
-drop policy if exists invoice_items_own on public.invoice_items;
-drop policy if exists payments_own      on public.payments;
-drop policy if exists collections_own   on public.collections;
+-- Hapus SEMUA kebijakan yang ada pada tabel ini, apa pun namanya.
+--
+-- Ini penting: selain kebijakan buatan skrip ini, Supabase kadang membuat
+-- kebijakan bawaan bernama lain (mis. "Enable read access for all users")
+-- ketika Anda menekan tombol di menu Policies. Kebijakan seperti itu membuka
+-- akses untuk peran anon dan tidak akan terhapus bila kita hanya menghapus
+-- nama tertentu. Blok di bawah membersihkan semuanya lebih dahulu.
+do $bersih$
+declare
+  r record;
+begin
+  for r in
+    select policyname, tablename
+      from pg_policies
+     where schemaname = 'public'
+       and tablename in ('customers', 'invoices', 'invoice_items', 'payments', 'collections')
+  loop
+    execute format('drop policy if exists %I on public.%I', r.policyname, r.tablename);
+    raise notice 'kebijakan lama dihapus: %.%', r.tablename, r.policyname;
+  end loop;
+end
+$bersih$;
 
 -- Setiap pemilik hanya melihat & mengubah barisnya sendiri.
 -- Peran anon tidak punya kebijakan apa pun => tidak bisa menyentuh tabel.
@@ -172,9 +188,19 @@ create policy collections_own on public.collections
   using (auth.uid() = owner_id)
   with check (auth.uid() = owner_id);
 
--- Jangan izinkan pembacaan lewat anon key
+-- Jangan izinkan pembacaan lewat anon key.
+--
+-- Supabase secara bawaan memberi hak ALL pada tabel baru di skema public
+-- kepada peran anon dan authenticated. Baris di bawah mencabutnya kembali.
+-- Jadi ada dua lapis pengaman: kebijakan RLS di atas (tidak ada kebijakan
+-- untuk anon) DAN pencabutan hak di sini.
 revoke all on public.customers, public.invoices, public.invoice_items, public.payments, public.collections
   from anon;
+
+-- Catatan: tabel di sini memakai id text, jadi tidak ada sequence yang perlu
+-- dicabut. Hak pada fungsi pemicu touch_updated_at sengaja TIDAK dicabut,
+-- karena fungsi itu hanya menyetel updated_at dan tidak dapat dipakai untuk
+-- membaca data; mencabutnya hanya menambah risiko pemicu gagal saat update.
 
 -- -----------------------------------------------------------------------------
 -- 4. INVOICE PUBLIK
@@ -224,5 +250,63 @@ grant execute on function public.get_public_invoice(uuid) to anon, authenticated
 -- 5. Data contoh TIDAK diisi. Panel dimulai kosong.
 --    Isi pelanggan dan invoice lewat aplikasi.
 -- -----------------------------------------------------------------------------
+
+-- -----------------------------------------------------------------------------
+-- 6. PEMERIKSAAN
+--    Jalankan dua kueri di bawah satu per satu di SQL Editor untuk membuktikan
+--    bahwa peran anon benar-benar tidak punya akses ke tabel.
+-- -----------------------------------------------------------------------------
+
+/* PEMERIKSAAN A — daftar hak akses peran anon.
+   Hasil yang BENAR: tidak ada baris sama sekali untuk tabel customers,
+   invoices, invoice_items, payments, dan collections.
+   Bila ada baris dengan privilege SELECT/INSERT/UPDATE/DELETE, berarti anon
+   masih bisa membaca/mengubah data dan skema ini belum berjalan sempurna. */
+-- select table_name, privilege_type
+--   from information_schema.role_table_grants
+--  where grantee = 'anon'
+--    and table_schema = 'public'
+--  order by table_name, privilege_type;
+
+/* PEMERIKSAAN B — benar-benar mencoba membaca sebagai anon.
+   Seluruh bagian ini dijalankan sebagai satu transaksi lalu dibatalkan, jadi
+   tidak mengubah apa pun. Setelah menekan Run, perhatikan tab "Notices" atau
+   "Messages": harus muncul "OK: anon ditolak" untuk setiap tabel.
+   Bila muncul "BAHAYA: anon BISA membaca", jangan pakai aplikasi dulu —
+   kabari saya. */
+-- do $cek$
+-- declare
+--   v_arr jsonb;
+--   v_anggota text[] := array['customers', 'invoices', 'invoice_items', 'payments', 'collections'];
+--   v_tabel text;
+-- begin
+--   set local role anon;
+--   foreach v_tabel in array v_anggota loop
+--     begin
+--       execute format('select coalesce(jsonb_agg(t), ''[]''::jsonb) from public.%I t', v_tabel) into v_arr;
+--       if jsonb_array_length(v_arr) > 0 then
+--         raise notice 'BAHAYA: anon BISA membaca tabel % (% baris terlihat)', v_tabel, jsonb_array_length(v_arr);
+--       else
+--         raise notice 'PERIKSA: anon dapat menjalankan select pada % tetapi hasilnya kosong', v_tabel;
+--       end if;
+--     exception when insufficient_privilege then
+--       raise notice 'OK: anon ditolak pada tabel %', v_tabel;
+--     end;
+--   end loop;
+--   raise notice 'Pemeriksaan selesai. Yang benar: semua baris berbunyi "OK: anon ditolak".';
+-- end
+-- $cek$;
+
+/* PEMERIKSAAN C — memastikan tidak ada kebijakan yang membuka akses anon.
+   Hasil yang BENAR: 5 baris, satu untuk setiap tabel, dan setiap baris
+   berisi tepat "customers_own" / "invoices_own" / "invoice_items_own" /
+   "payments_own" / "collections_own" pada kolom policies.
+   Bila jumlah kebijakan lebih dari satu untuk sebuah tabel, ada kebijakan
+   tambahan yang perlu diperiksa. */
+-- select tablename, to_jsonb(array_agg(policyname)) as policies
+--   from pg_policies
+--  where schemaname = 'public'
+--  group by tablename
+--  order by tablename;
 
 -- Selesai.
